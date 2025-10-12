@@ -1,0 +1,33 @@
+package com.example.AirPlaneTicketSale.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.*;
+import lombok.*;
+import lombok.experimental.FieldDefaults;
+import java.util.*;
+
+@Entity
+@Table(name = "airlines")
+public class Airline {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false)
+    private String name;
+
+    // IATA airline code e.g. "TG", unique
+    @Column(length = 10, unique = true)
+    private String code;
+
+    private String contactEmail;
+    private String contactPhone;
+
+    @OneToMany(mappedBy = "airline")
+    private List<Aircraft> aircraft = new ArrayList<>();
+
+    @OneToMany(mappedBy = "airline")
+    private List<Flight> flights = new ArrayList<>();
+
+    // constructors/getters/setters...
+}

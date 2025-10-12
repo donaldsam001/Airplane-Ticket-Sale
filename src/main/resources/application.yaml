@@ -1,0 +1,21 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /airplane
+
+spring:
+  datasource:
+    url: ${DBMS_CONNECTION:jdbc:mysql://localhost:3306/airplane_ticket_sale}
+    driverClassName: "com.mysql.cj.jdbc.Driver"
+    password: ${DBMS_PASSWORD:root}
+    username: ${DBMS_USERNAME:root}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+#jwt:
+#  signerKey: "EBCJ8goF8JkOx9H7nIwWRKfxMCK3vlI6liBUC/PoWP5/QpUdidJ8z8/NXhUH7Wul"
+#  valid-duration: 3600 # in second
+#  refreshable-duration: 36000 # in seconds

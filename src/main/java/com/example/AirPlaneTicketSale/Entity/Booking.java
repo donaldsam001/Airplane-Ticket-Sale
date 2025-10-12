@@ -1,0 +1,65 @@
+package com.example.AirPlaneTicketSale.Entity;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.*;
+
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.*;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.Setter;
+
+@Entity
+@Table(name = "bookings", indexes = {
+        @Index(columnList = "bookingCode"),
+        @Index(columnList = "createdAt")
+})
+@Getter
+@Setter
+public class Booking {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    // human-friendly reservation / PNR code
+    @Column(length = 64, nullable = false, unique = true)
+    private String bookingCode;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "flight_id")
+    private Flight flight;
+
+    // user who made the booking (nullable if guest booking supported, but recommended to require registration)
+    @ManyToOne
+    @JoinColumn(name = "booked_by_user_id")
+    private User bookedBy;
+
+    @Column(nullable = false)
+    private LocalDateTime createdAt;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private BookingStatus status;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private PaymentStatus paymentStatus;
+
+    @Column(precision = 12, scale = 2, nullable = false)
+    private BigDecimal totalPrice;
+
+    @OneToMany(mappedBy = "booking", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Passenger> passengers = new ArrayList<>();
+//
+    @OneToMany(mappedBy = "booking", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Ticket> tickets = new ArrayList<>();
+//
+    @OneToMany(mappedBy = "booking", cascade = CascadeType.ALL)
+    private List<Payment> payments = new ArrayList<>();
+
+    private String notes;
+
+    // constructors/getters/setters...
+}

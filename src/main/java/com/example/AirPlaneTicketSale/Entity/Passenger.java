@@ -1,0 +1,36 @@
+package com.example.AirPlaneTicketSale.Entity;
+import java.time.LocalDate;
+import java.util.*;
+
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "passengers")
+public class Passenger {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    // passenger personal details (could be used for ticket)
+    private String firstName;
+    private String lastName;
+
+    @Enumerated(EnumType.STRING)
+    private PassengerType passengerType; // ADULT, CHILD, INFANT
+
+    private LocalDate dateOfBirth;
+    private String passportNumber;
+    private String nationality;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "booking_id")
+    private Booking booking;
+
+    // each passenger may have a ticket (one-to-one from passenger -> ticket) or multiple tickets if multiple segments
+    @OneToMany(mappedBy = "passenger", cascade = CascadeType.ALL)
+    private List<Ticket> tickets = new ArrayList<>();
+
+    // constructors/getters/setters...
+}
