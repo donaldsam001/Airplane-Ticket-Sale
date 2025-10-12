@@ -4,8 +4,15 @@ package com.example.AirPlaneTicketSale.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.*;
+import lombok.*;
 import lombok.experimental.FieldDefaults;
 
+@Getter
+@Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+//@FieldDefaults(level = AccessLevel.PRIVATE)
 @Entity
 @Table(name = "airports")
 public class Airport {

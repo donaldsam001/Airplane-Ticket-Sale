@@ -38,10 +38,10 @@ public class User {
     private String lastName;
     private String phone;
 
-    // roles: ADMIN, CUSTOMER
-//    @ElementCollection(fetch = FetchType.EAGER)
-//    @CollectionTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"))
-//    @Column(name = "role")
+//     roles: ADMIN, CUSTOMER
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"))
+    @Column(name = "role")
     private Set<String> roles = new HashSet<>();
 
     private LocalDateTime registeredAt;
