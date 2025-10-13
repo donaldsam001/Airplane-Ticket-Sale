@@ -1,22 +1,22 @@
 package com.example.AirPlaneTicketSale.Entity;
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.util.*;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
+
+import jakarta.persistence.*;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
-import jakarta.persistence.*;
 import lombok.*;
-import lombok.experimental.FieldDefaults;
 
+
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @Entity
-@Table(name = "payments", indexes = {
-        @Index(columnList = "transactionRef")
-})
+@Table(
+        name = "payments",
+        indexes = {@Index(columnList = "transactionRef")})
 @Getter
 @Setter
 public class Payment {

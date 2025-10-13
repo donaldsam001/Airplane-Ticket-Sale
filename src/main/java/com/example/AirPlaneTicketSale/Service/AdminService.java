@@ -18,9 +18,6 @@ import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
-import java.util.Collections;
-
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @Service
 @RequiredArgsConstructor
@@ -43,42 +40,47 @@ public class AdminService {
     AirportRepository airportRepository2;
     AircraftRepository aircraftRepository1;
 
-    @Transactional
-    public FlightResponse createFlight(CreateFlightRequest request) {
-        log.info("Create flight.");
-        Airport departure = airportRepository1.findByCode(request.getDepartureAirport().getCode())
-                .orElseThrow(() -> new RuntimeException("Departure airport not found: " + request.getDepartureAirport().getCode()));
-
-        Airport destination = airportRepository2.findByCode(request.getDestinationAirport().getCode())
-                .orElseThrow(() -> new RuntimeException("Destination airport not found: " + request.getDestinationAirport().getCode()));
-
-        Aircraft aircraft = aircraftRepository1.findByRegistrationNumber(request.getAircraft().getRegistrationNumber())
-                .orElseThrow(()-> new RuntimeException("Aircraft not found: "+ request.getAircraft().getRegistrationNumber()));
-
-        Airline airline = airlineRepository.findByCode(request.getAirline().getCode())
-                .orElseThrow(() -> new RuntimeException("Airline not found: " + request.getAirline().getCode()));
-
-        Flight flight = flightMapper.toFlight(request);
-        flight.setDepartureAirport(departure);
-        flight.setDestinationAirport(destination);
-        flight.setAirline(airline);
-        flight.setAircraft(aircraft);
-        flight.setFareRules(request.getFareRules()); // keep JSON string as-is
-
-        return flightMapper.toFlightResponse(flightRepository.save(flight));
-    }
+    //    @Transactional
+    //    public FlightResponse createFlight(CreateFlightRequest request) {
+    //        log.info("Create flight.");
+    //        Airport departure = airportRepository1.findByCode(request.getDepartureAirport().getCode())
+    //                .orElseThrow(() -> new RuntimeException("Departure airport not found: " +
+    // request.getDepartureAirport().getCode()));
+    //
+    //        Airport destination = airportRepository2.findByCode(request.getDestinationAirport().getCode())
+    //                .orElseThrow(() -> new RuntimeException("Destination airport not found: " +
+    // request.getDestinationAirport().getCode()));
+    //
+    //        Aircraft aircraft =
+    // aircraftRepository1.findByRegistrationNumber(request.getAircraft().getRegistrationNumber())
+    //                .orElseThrow(()-> new RuntimeException("Aircraft not found: "+
+    // request.getAircraft().getRegistrationNumber()));
+    //
+    //        Airline airline = airlineRepository.findByCode(request.getAirline().getCode())
+    //                .orElseThrow(() -> new RuntimeException("Airline not found: " + request.getAirline().getCode()));
+    //
+    //        Flight flight = flightMapper.toFlight(request);
+    //        flight.setDepartureAirport(departure);
+    //        flight.setDestinationAirport(destination);
+    //        flight.setAirline(airline);
+    //        flight.setAircraft(aircraft);
+    //        flight.setFareRules(request.getFareRules()); // keep JSON string as-is
+    //
+    //        return flightMapper.toFlightResponse(flightRepository.save(flight));
+    //    }
 
     @Transactional
     public AircraftResponse createAircraft(CreateAircraftRequest request) {
         log.info("Create aircraft.");
 
-        Airline airline = airlineRepository1.findByCode(request.getAirline().getCode())
-                .orElseThrow(() -> new RuntimeException("Airline not found: " + request.getAirline().getCode()));
+        Airline airline = airlineRepository
+                .findByCode(request.getAirline().getCode())
+                .orElseThrow(() -> new RuntimeException(
+                        "Airline not found: " + request.getAirline().getCode()));
 
         Aircraft aircraft = aircraftMapper.toAircraft(request);
-        aircraft.setSeatConfiguration(request.getSeatConfiguration()); // keep as JSON string
+        //        aircraft.setSeatConfiguration(request.getSeatConfiguration()); // keep as JSON string
         aircraft.setAirline(airline);
-
 
         return aircraftMapper.toAircraftResponse(aircraftRepository.save(aircraft));
     }
@@ -86,7 +88,7 @@ public class AdminService {
     public AirlineResponse createAirline(CreateAirlineRequest request) {
         log.info("Create airline.");
 
-        Airline airline  = airlineMapper.toAirline(request);
+        Airline airline = airlineMapper.toAirline(request);
 
         return airlineMapper.toAirlineResponse(airlineRepository.save(airline));
     }
@@ -98,5 +100,4 @@ public class AdminService {
 
         return airportMapper.toAirportResponse(airportRepository.save(airport));
     }
-
 }

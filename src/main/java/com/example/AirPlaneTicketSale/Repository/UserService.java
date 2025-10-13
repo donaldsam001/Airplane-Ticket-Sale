@@ -6,5 +6,6 @@ import com.example.AirPlaneTicketSale.Entity.User;
 
 public interface UserService {
     UserResponse register(UserRegistrationRequest request);
+
     User findByEmail(String email);
 }

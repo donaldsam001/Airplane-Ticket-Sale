@@ -1,11 +1,7 @@
 package com.example.AirPlaneTicketSale.DTO.Request;
-import jakarta.persistence.Column;
+
 import lombok.*;
-
 import lombok.experimental.FieldDefaults;
-
-import java.util.ArrayList;
-import java.util.List;
 
 @Data // generate getter, setter, constructor...
 @NoArgsConstructor

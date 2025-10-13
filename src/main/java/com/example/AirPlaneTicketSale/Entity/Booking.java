@@ -1,20 +1,21 @@
 package com.example.AirPlaneTicketSale.Entity;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
 
+import jakarta.persistence.*;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
-import jakarta.persistence.*;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @Entity
-@Table(name = "bookings", indexes = {
-        @Index(columnList = "bookingCode"),
-        @Index(columnList = "createdAt")
-})
+@Table(
+        name = "bookings",
+        indexes = {@Index(columnList = "bookingCode"), @Index(columnList = "createdAt")})
 @Getter
 @Setter
 public class Booking {
@@ -52,10 +53,10 @@ public class Booking {
 
     @OneToMany(mappedBy = "booking", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Passenger> passengers = new ArrayList<>();
-//
+    //
     @OneToMany(mappedBy = "booking", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Ticket> tickets = new ArrayList<>();
-//
+    //
     @OneToMany(mappedBy = "booking", cascade = CascadeType.ALL)
     private List<Payment> payments = new ArrayList<>();
 

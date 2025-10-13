@@ -1,10 +1,11 @@
 package com.example.AirPlaneTicketSale.DTO.Request;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
 import com.example.AirPlaneTicketSale.Entity.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.util.List;
 
 @Data // generate getter, setter, constructor...
 @NoArgsConstructor
@@ -25,6 +26,7 @@ public class CreateFlightRequest {
     Integer totalSeats;
     Integer availableSeats;
     String fareRules; // could store JSON describing fare classes
-//    List<Booking> bookings;
-//    List<Ticket> tickets;
+
+    //    List<Booking> bookings;
+    //    List<Ticket> tickets;
 }

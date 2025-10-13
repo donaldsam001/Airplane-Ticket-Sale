@@ -1,13 +1,18 @@
 package com.example.AirPlaneTicketSale.Repository;
 
-import com.example.AirPlaneTicketSale.Entity.Flight;
-
 import java.time.LocalDateTime;
 import java.util.List;
 
+import com.example.AirPlaneTicketSale.DTO.Request.CreateFlightRequest;
+import com.example.AirPlaneTicketSale.DTO.Respone.FlightResponse;
+import com.example.AirPlaneTicketSale.Entity.Flight;
+
 public interface FlightService {
     List<Flight> searchFlights(String fromCode, String toCode, LocalDateTime from, LocalDateTime to);
-    Flight createFlight(Flight flight);
+
+    FlightResponse createFlight(CreateFlightRequest request);
+
     Flight updateFlight(Long id, Flight flight);
+
     void adjustAvailableSeats(Long flightId, int delta); // transactional
 }

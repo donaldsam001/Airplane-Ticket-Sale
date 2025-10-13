@@ -1,17 +1,15 @@
 package com.example.AirPlaneTicketSale.DTO.Request;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
 import com.example.AirPlaneTicketSale.Entity.Booking;
 import com.example.AirPlaneTicketSale.Entity.Flight;
 import com.example.AirPlaneTicketSale.Entity.Passenger;
 import com.example.AirPlaneTicketSale.Entity.TicketStatus;
 import jakarta.persistence.*;
 import lombok.*;
-
 import lombok.experimental.FieldDefaults;
-
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 @Data // generate getter, setter, constructor...
 @NoArgsConstructor

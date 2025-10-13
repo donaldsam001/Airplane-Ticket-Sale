@@ -1,5 +1,9 @@
 package com.example.AirPlaneTicketSale.Service;
 
+import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.List;
+
 import com.example.AirPlaneTicketSale.DTO.Request.UserRegistrationRequest;
 import com.example.AirPlaneTicketSale.DTO.Respone.UserResponse;
 import com.example.AirPlaneTicketSale.Entity.User;
@@ -14,10 +18,6 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
-import java.util.Collections;
-import java.util.List;
-
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @Service
 @RequiredArgsConstructor
@@ -27,13 +27,12 @@ public class UserServiceImpl implements UserService {
     UserRepository userRepository;
     UserMapper userMapper;
 
-
     @Override
     public UserResponse register(UserRegistrationRequest request) {
         log.info("Register");
-//        if (userRepository.existsByEmail(request.getEmail())) {
-//            throw new IllegalArgumentException("Email already registered: " + request.getEmail());
-//        }
+        //        if (userRepository.existsByEmail(request.getEmail())) {
+        //            throw new IllegalArgumentException("Email already registered: " + request.getEmail());
+        //        }
 
         User user = userMapper.toUser(request);
         user.setPasswordHash(passwordEncoder.encode(request.getPasswordHash()));
@@ -49,7 +48,7 @@ public class UserServiceImpl implements UserService {
         return null;
     }
 
-    public List<User> getUsers(){
+    public List<User> getUsers() {
         return userRepository.findAll();
     }
 }

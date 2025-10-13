@@ -1,23 +1,26 @@
 package com.example.AirPlaneTicketSale.Entity;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
+
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import jakarta.persistence.*;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
-import jakarta.persistence.*;
 import lombok.*;
-import lombok.experimental.FieldDefaults;
-
 
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "flights", indexes = {
-        @Index(columnList = "flightNumber"),
-        @Index(columnList = "departureTime"),
-        @Index(columnList = "departure_airport_id, destination_airport_id")
-})
+@Table(
+        name = "flights",
+        indexes = {
+            @Index(columnList = "flightNumber"),
+            @Index(columnList = "departureTime"),
+            @Index(columnList = "departure_airport_id, destination_airport_id")
+        })
 @Getter
 @Setter
 public class Flight {
@@ -45,10 +48,12 @@ public class Flight {
 
     @ManyToOne
     @JoinColumn(name = "airline_id")
+    @JsonBackReference("airline-flights") // child → parent
     private Airline airline;
 
     @ManyToOne
     @JoinColumn(name = "aircraft_id")
+    @JsonBackReference("aircraft-flights") // child → parent
     private Aircraft aircraft;
 
     // standard base price for an adult in the default class; use pricing rules in services for class/discounts

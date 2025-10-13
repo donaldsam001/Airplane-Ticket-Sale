@@ -1,10 +1,11 @@
 package com.example.AirPlaneTicketSale.DTO.Respone;
+
+import java.util.List;
+
 import com.example.AirPlaneTicketSale.Entity.Airline;
 import com.example.AirPlaneTicketSale.Entity.Flight;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
-
-import java.util.List;
 
 @Data // generate getter, setter, constructor...
 @NoArgsConstructor

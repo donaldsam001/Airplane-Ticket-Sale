@@ -1,12 +1,13 @@
 package com.example.AirPlaneTicketSale.Entity;
+
 import java.util.*;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+import jakarta.persistence.*;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
-import jakarta.persistence.*;
 import lombok.*;
-import lombok.experimental.FieldDefaults;
 
 @Getter
 @Setter
@@ -36,10 +37,11 @@ public class Aircraft {
 
     @ManyToOne
     @JoinColumn(name = "airline_id")
-    @JsonBackReference // 👈 prevents serializing back to airline.aircraft
+    @JsonBackReference("airline-aircraft") // child → parent
     private Airline airline;
 
     @OneToMany(mappedBy = "aircraft")
+    @JsonManagedReference("aircraft-flights") // parent → list of children
     private List<Flight> flights = new ArrayList<>();
 
     // constructors/getters/setters...

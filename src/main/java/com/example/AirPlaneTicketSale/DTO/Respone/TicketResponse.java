@@ -1,14 +1,14 @@
 package com.example.AirPlaneTicketSale.DTO.Respone;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
 import com.example.AirPlaneTicketSale.Entity.Booking;
 import com.example.AirPlaneTicketSale.Entity.Flight;
 import com.example.AirPlaneTicketSale.Entity.Passenger;
 import com.example.AirPlaneTicketSale.Entity.TicketStatus;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
-
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
 
 @Data // generate getter, setter, constructor...
 @NoArgsConstructor

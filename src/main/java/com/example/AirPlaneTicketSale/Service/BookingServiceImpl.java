@@ -1,40 +1,63 @@
 package com.example.AirPlaneTicketSale.Service;
 
-
-import com.example.AirPlaneTicketSale.DTO.Request.CancelRequest;
-import com.example.AirPlaneTicketSale.DTO.Request.CreateBookingRequest;
-import com.example.AirPlaneTicketSale.DTO.Respone.PaymentConfirmation;
-import com.example.AirPlaneTicketSale.Entity.*;
-import com.example.AirPlaneTicketSale.Repository.*;
-import jakarta.transaction.Transactional;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
+import com.example.AirPlaneTicketSale.DTO.Request.CancelRequest;
+import com.example.AirPlaneTicketSale.DTO.Request.CreateBookingRequest;
+import com.example.AirPlaneTicketSale.DTO.Respone.BookingResponse;
+import com.example.AirPlaneTicketSale.DTO.Respone.PaymentConfirmation;
+import com.example.AirPlaneTicketSale.Entity.*;
+import com.example.AirPlaneTicketSale.Mapper.BookingMapper;
+import com.example.AirPlaneTicketSale.Repository.*;
+import jakarta.transaction.Transactional;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
 @Service
 @Transactional
 @RequiredArgsConstructor
 @Slf4j
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class BookingServiceImpl implements BookingService {
-
-    private final BookingRepository bookingRepository;
-    private final PaymentRepository paymentRepository;
-    private final TicketRepository ticketRepository;
-    private final FlightRepository flightRepository;
+    UserRepository userRepository;
+    BookingRepository bookingRepository;
+    PaymentRepository paymentRepository;
+    TicketRepository ticketRepository;
+    FlightRepository flightRepository;
+    BookingMapper bookingMapper;
 
     @Override
-    public Booking createBooking(CreateBookingRequest request) {
-        return null;
+    public BookingResponse createBooking(CreateBookingRequest request) {
+        log.info("Booking...");
+        Flight flight = flightRepository.findByFlightNumber(request.getFlight().getFlightNumber())
+                .orElseThrow(() -> new RuntimeException("Flight not found: " + request.getFlight().getFlightNumber()));
+
+        User user = userRepository.findByEmail(request.getUser().getEmail())
+                .orElseThrow(() -> new RuntimeException("User not found: " + request.getUser().getEmail()));
+
+        Booking booking = bookingMapper.toBooking(request);
+        booking.setBookedBy(user);
+        booking.setFlight(flight);
+        booking.setBookingCode(request.getBookingCode());
+        booking.setCreatedAt(LocalDateTime.now());
+        booking.setStatus(BookingStatus.CREATED);
+        booking.setPaymentStatus(PaymentStatus.PENDING);
+        booking.getPassengers().forEach(p -> p.setBooking(booking));
+
+//        booking.setPassengers(request.getPassengers());
+        return bookingMapper.toBookingResponse(bookingRepository.save(booking));
     }
 
     @Override
     public Booking confirmBookingPayment(String bookingCode, PaymentConfirmation confirmation) {
-        Booking booking = bookingRepository.findByBookingCode(bookingCode)
+        Booking booking = bookingRepository
+                .findByBookingCode(bookingCode)
                 .orElseThrow(() -> new IllegalArgumentException("Booking not found: " + bookingCode));
 
         if (confirmation.getPaymentStatus() != PaymentStatus.PAID) {
@@ -64,7 +87,8 @@ public class BookingServiceImpl implements BookingService {
             ticket.setBooking(booking);
             ticket.setFlight(booking.getFlight());
             ticket.setPassenger(passenger);
-            ticket.setPrice(confirmation.getAmount()
+            ticket.setPrice(confirmation
+                    .getAmount()
                     .divide(BigDecimal.valueOf(booking.getPassengers().size())));
             ticket.setStatus(TicketStatus.ISSUED);
             ticket.setIssuedAt(LocalDateTime.now());
@@ -73,7 +97,8 @@ public class BookingServiceImpl implements BookingService {
 
         // Decrease available seats on the flight
         Flight flight = booking.getFlight();
-        flight.setAvailableSeats(flight.getAvailableSeats() - booking.getPassengers().size());
+        flight.setAvailableSeats(
+                flight.getAvailableSeats() - booking.getPassengers().size());
         flightRepository.save(flight);
 
         return bookingRepository.save(booking);

@@ -1,11 +1,18 @@
 package com.example.AirPlaneTicketSale.Entity;
+
 import java.time.LocalDate;
 import java.util.*;
 
+import jakarta.persistence.*;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
-import jakarta.persistence.*;
+import lombok.*;
 
+@Getter
+@Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @Entity
 @Table(name = "passengers")
 public class Passenger {

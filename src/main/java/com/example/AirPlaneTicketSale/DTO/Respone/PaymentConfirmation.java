@@ -1,10 +1,10 @@
 package com.example.AirPlaneTicketSale.DTO.Respone;
-import com.example.AirPlaneTicketSale.Entity.PaymentMethod;
-import com.example.AirPlaneTicketSale.Entity.PaymentStatus;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+import com.example.AirPlaneTicketSale.Entity.PaymentMethod;
+import com.example.AirPlaneTicketSale.Entity.PaymentStatus;
 
 public class PaymentConfirmation {
     /** Unique reference/transaction ID from payment gateway */
@@ -30,9 +30,14 @@ public class PaymentConfirmation {
 
     public PaymentConfirmation() {}
 
-    public PaymentConfirmation(String transactionRef, BigDecimal amount, PaymentMethod paymentMethod,
-                               PaymentStatus paymentStatus, LocalDateTime paidAt, String gatewayResponse,
-                               String currency) {
+    public PaymentConfirmation(
+            String transactionRef,
+            BigDecimal amount,
+            PaymentMethod paymentMethod,
+            PaymentStatus paymentStatus,
+            LocalDateTime paidAt,
+            String gatewayResponse,
+            String currency) {
         this.transactionRef = transactionRef;
         this.amount = amount;
         this.paymentMethod = paymentMethod;

@@ -6,6 +6,7 @@ import com.example.AirPlaneTicketSale.DTO.Request.CreateAirportRequest;
 import com.example.AirPlaneTicketSale.DTO.Request.CreateFlightRequest;
 import com.example.AirPlaneTicketSale.DTO.Respone.*;
 import com.example.AirPlaneTicketSale.Service.AdminService;
+import com.example.AirPlaneTicketSale.Service.FlightServiceImpl;
 import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -23,30 +24,31 @@ import org.springframework.web.bind.annotation.RestController;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class AdminController {
     AdminService adminService;
+    FlightServiceImpl flightService;
 
     @PostMapping("/flight")
-    APIResponse<FlightResponse> createFlight(@RequestBody @Valid CreateFlightRequest request){
+    APIResponse<FlightResponse> createFlight(@RequestBody @Valid CreateFlightRequest request) {
         APIResponse<FlightResponse> apiResponse = new APIResponse<>();
-        apiResponse.setResult(adminService.createFlight(request));
+        apiResponse.setResult(flightService.createFlight(request));
         return apiResponse;
     }
 
     @PostMapping("/airport")
-    APIResponse<AirportResponse> createAirport(@RequestBody @Valid CreateAirportRequest request){
+    APIResponse<AirportResponse> createAirport(@RequestBody @Valid CreateAirportRequest request) {
         APIResponse<AirportResponse> apiResponse = new APIResponse<>();
         apiResponse.setResult(adminService.createAirport(request));
         return apiResponse;
     }
 
     @PostMapping("/aircraft")
-    APIResponse<AircraftResponse> createAircraft(@RequestBody @Valid CreateAircraftRequest request){
+    APIResponse<AircraftResponse> createAircraft(@RequestBody @Valid CreateAircraftRequest request) {
         APIResponse<AircraftResponse> apiResponse = new APIResponse<>();
         apiResponse.setResult(adminService.createAircraft(request));
         return apiResponse;
     }
 
     @PostMapping("/airline")
-    APIResponse<AirlineResponse> createAirline(@RequestBody @Valid CreateAirlineRequest request){
+    APIResponse<AirlineResponse> createAirline(@RequestBody @Valid CreateAirlineRequest request) {
         APIResponse<AirlineResponse> apiResponse = new APIResponse<>();
         apiResponse.setResult(adminService.createAirline(request));
         return apiResponse;

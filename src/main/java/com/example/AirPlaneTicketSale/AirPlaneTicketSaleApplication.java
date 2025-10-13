@@ -6,8 +6,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class AirPlaneTicketSaleApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(AirPlaneTicketSaleApplication.class, args);
-	}
-
+    public static void main(String[] args) {
+        SpringApplication.run(AirPlaneTicketSaleApplication.class, args);
+    }
 }

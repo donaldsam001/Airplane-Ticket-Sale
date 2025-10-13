@@ -1,8 +1,8 @@
 package com.example.AirPlaneTicketSale.DTO.Request;
 
-import lombok.*;
-
 import java.math.BigDecimal;
+
+import lombok.*;
 
 @NoArgsConstructor
 @AllArgsConstructor
