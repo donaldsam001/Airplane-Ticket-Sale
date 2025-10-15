@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -30,11 +32,13 @@ public class Booking {
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "flight_id")
+    @JsonBackReference("flights-bookings") // child → parent
     private Flight flight;
 
     // user who made the booking (nullable if guest booking supported, but recommended to require registration)
     @ManyToOne
     @JoinColumn(name = "booked_by_user_id")
+    @JsonBackReference("user-bookings") // child → parent
     private User bookedBy;
 
     @Column(nullable = false)
@@ -52,12 +56,14 @@ public class Booking {
     private BigDecimal totalPrice;
 
     @OneToMany(mappedBy = "booking", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonManagedReference("bookings-passengers") // parent → list of passengers
     private List<Passenger> passengers = new ArrayList<>();
     //
     @OneToMany(mappedBy = "booking", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Ticket> tickets = new ArrayList<>();
     //
     @OneToMany(mappedBy = "booking", cascade = CascadeType.ALL)
+    @JsonManagedReference("bookings-payments") // parent → list of payments
     private List<Payment> payments = new ArrayList<>();
 
     private String notes;

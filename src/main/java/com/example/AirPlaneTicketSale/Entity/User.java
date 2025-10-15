@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -48,14 +49,8 @@ public class User {
     private Boolean isActive = true;
 
     @OneToMany(mappedBy = "bookedBy")
+    @JsonManagedReference("user-bookings") // parent → list of bookings
     private List<Booking> bookings = new ArrayList<>();
 
     // constructors/getters/setters...
 }
-/*
-@Entity
-@Table(name = "users")
-public class User {
-
-}
-*/

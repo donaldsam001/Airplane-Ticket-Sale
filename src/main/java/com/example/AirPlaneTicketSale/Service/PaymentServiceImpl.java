@@ -10,6 +10,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Service
@@ -67,16 +68,39 @@ public class PaymentServiceImpl implements PaymentService {
         booking.setStatus(BookingStatus.CONFIRMED);
         bookingRepository.save(booking);
 
-        // Issue tickets (same as your logic)
-        booking.getPassengers().forEach(p -> {
-            Ticket ticket = new Ticket();
+        // Update flight seat availability
+        Flight flight = booking.getFlight();
+        int usedSeats = booking.getPassengers().size();
+        flight.setAvailableSeats(flight.getAvailableSeats() - usedSeats);
+        flightRepository.save(flight);
+
+        // 🎟️ Generate tickets for each passenger
+        booking.getPassengers().forEach(passenger -> {
+            String ticketNumber = generateTicketNumber(); // unique ticket ID
+            String seatNumber = assignSeat(flight); // optional (implement below)
+
+            Ticket ticket = Ticket.builder()
+                    .ticketNumber(ticketNumber)
+                    .booking(booking)
+                    .flight(flight)
+                    .passenger(passenger)
+                    .seatNumber(seatNumber)
+                    .price(payment.getAmount().divide(
+                            BigDecimal.valueOf(usedSeats))) // equally divided per passenger
+                    .status(TicketStatus.ISSUED)
+                    .issuedAt(LocalDateTime.now())
+                    .build();
+
             ticketRepository.save(ticket);
         });
 
-        Flight flight = booking.getFlight();
-        flight.setAvailableSeats(flight.getAvailableSeats() - booking.getPassengers().size());
-        flightRepository.save(flight);
 
+//        // Issue tickets (same as your logic)
+//        booking.getPassengers().forEach(p -> {
+//            Ticket ticket = new Ticket(booking.getBookingCode(),flight.getFlightNumber(),
+//                    seatNumber);
+//            ticketRepository.save(ticket);
+//        });
 //        }
 
 //        else {
@@ -90,4 +114,17 @@ public class PaymentServiceImpl implements PaymentService {
 
         return payment;
     }
+
+
+    private String generateTicketNumber() {
+        return "TKT-" + System.currentTimeMillis() + "-" + (int)(Math.random() * 1000);
+    }
+
+    private String assignSeat(Flight flight) {
+        // Simplest example: assign next available seat (you can store seat map if needed)
+        int totalSeats = flight.getTotalSeats();
+        int usedSeats = totalSeats - flight.getAvailableSeats();
+        return String.format("%dA", usedSeats + 1);
+    }
+
 }

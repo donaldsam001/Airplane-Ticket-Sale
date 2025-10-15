@@ -3,6 +3,7 @@ package com.example.AirPlaneTicketSale.Entity;
 import java.time.LocalDate;
 import java.util.*;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -33,6 +34,7 @@ public class Passenger {
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "booking_id")
+    @JsonBackReference("bookings-passengers") // child → parent
     private Booking booking;
 
     // each passenger may have a ticket (one-to-one from passenger -> ticket) or multiple tickets if multiple segments

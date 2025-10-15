@@ -7,10 +7,7 @@ import com.example.AirPlaneTicketSale.Mapper.AircraftMapper;
 import com.example.AirPlaneTicketSale.Mapper.AirlineMapper;
 import com.example.AirPlaneTicketSale.Mapper.AirportMapper;
 import com.example.AirPlaneTicketSale.Mapper.FlightMapper;
-import com.example.AirPlaneTicketSale.Repository.AircraftRepository;
-import com.example.AirPlaneTicketSale.Repository.AirlineRepository;
-import com.example.AirPlaneTicketSale.Repository.AirportRepository;
-import com.example.AirPlaneTicketSale.Repository.FlightRepository;
+import com.example.AirPlaneTicketSale.Repository.*;
 import jakarta.transaction.Transactional;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -18,11 +15,15 @@ import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class AdminService {
+    private final PaymentRepository paymentRepository;
+    private final BookingRepository bookingRepository;
     FlightMapper flightMapper;
     FlightRepository flightRepository;
 
@@ -39,6 +40,37 @@ public class AdminService {
     AirportRepository airportRepository1;
     AirportRepository airportRepository2;
     AircraftRepository aircraftRepository1;
+    UserRepository userRepository;
+
+    public List<User> getUsers() {
+        return userRepository.findAll();
+    }
+
+    public List<Airport> getAirports(){
+        return airportRepository.findAll();
+    }
+
+    public List<Airline> getAirlines(){
+        return airlineRepository.findAll();
+    }
+
+    public List<Aircraft> getAircrafts(){
+        return aircraftRepository.findAll();
+    }
+
+    public List<Flight> getFlights(){
+        return flightRepository.findAll();
+    }
+
+    public List<Booking> getBookings(){
+        return bookingRepository.findAll();
+    }
+
+    public List<Payment> getPayments(){
+        return paymentRepository.findAll();
+    }
+
+
 
     //    @Transactional
     //    public FlightResponse createFlight(CreateFlightRequest request) {

@@ -48,7 +48,8 @@ public class UserServiceImpl implements UserService {
         return null;
     }
 
-    public List<User> getUsers() {
-        return userRepository.findAll();
-    }
+//    public User getMyInfo(String email) {
+//        User user =  userRepository.findByEmail(email);
+//        return user;
+//    }
 }

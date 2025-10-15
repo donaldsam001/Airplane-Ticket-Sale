@@ -20,35 +20,35 @@ import lombok.experimental.FieldDefaults;
 public class Ticket {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
 
     // unique ticket code e.g. 13-digit or UUID
     @Column(nullable = false, unique = true)
-    private String ticketNumber;
+    String ticketNumber;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "booking_id")
-    private Booking booking;
+    Booking booking;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "flight_id")
-    private Flight flight;
+    Flight flight;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "passenger_id")
-    private Passenger passenger;
+    Passenger passenger;
 
     // seat assigned (e.g., "12A"). For no-seat bookings this can be null
-    private String seatNumber;
+    String seatNumber;
 
     // fare paid for this ticket
     @Column(precision = 10, scale = 2, nullable = false)
-    private BigDecimal price;
+    BigDecimal price;
 
     @Enumerated(EnumType.STRING)
-    private TicketStatus status; // ISSUED, CANCELLED, REFUNDED, USED
+    TicketStatus status; // ISSUED, CANCELLED, REFUNDED, USED
 
-    private LocalDateTime issuedAt;
+    LocalDateTime issuedAt;
 
     // constructors/getters/setters...
 }

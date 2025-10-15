@@ -28,6 +28,7 @@ import org.springframework.stereotype.Service;
 public class BookingServiceImpl implements BookingService {
     UserRepository userRepository;
     BookingRepository bookingRepository;
+    BookingRepository bookingRepository1;
     PaymentRepository paymentRepository;
     TicketRepository ticketRepository;
     FlightRepository flightRepository;
@@ -54,7 +55,7 @@ public class BookingServiceImpl implements BookingService {
         booking.getPassengers().forEach(p -> p.setBooking(booking));
         bookingRepository.save(booking);
 
-        paymentService.initiatePayment(booking.getId(), null); // you can pass a PaymentRequest if needed
+//        paymentService.initiatePayment(booking.getId(), null); // you can pass a PaymentRequest if needed
 
         return bookingMapper.toBookingResponse(booking);
     }
@@ -63,7 +64,7 @@ public class BookingServiceImpl implements BookingService {
     public Booking confirmBookingPayment(String bookingCode, PaymentConfirmation confirmation) {
         log.info("Confirming payment for booking {}", bookingCode);
 
-        Booking booking = bookingRepository.findByBookingCode(bookingCode)
+        Booking booking = bookingRepository1.findByBookingCode(bookingCode)
                 .orElseThrow(() -> new IllegalArgumentException("Booking not found: " + bookingCode));
 
         // ✅ Delegate to PaymentService for confirmation logic

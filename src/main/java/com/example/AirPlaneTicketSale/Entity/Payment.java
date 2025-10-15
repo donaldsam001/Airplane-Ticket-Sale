@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -30,6 +31,7 @@ public class Payment {
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "booking_id")
+    @JsonBackReference("bookings-payments") // child → parent
     private Booking booking;
 
     @Column(precision = 12, scale = 2, nullable = false)

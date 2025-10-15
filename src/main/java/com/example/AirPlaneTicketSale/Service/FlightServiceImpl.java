@@ -63,6 +63,7 @@ public class FlightServiceImpl implements FlightService {
         flight.setDestinationAirport(destination);
         flight.setAirline(airline);
         flight.setAircraft(aircraft);
+        flight.setTotalSeats(aircraft.getTotalSeats());
         //        flight.setFareRules(flight.getFareRules()); // keep JSON string as-is
 
         return flightMapper.toFlightResponse(flightRepository.save(flight));

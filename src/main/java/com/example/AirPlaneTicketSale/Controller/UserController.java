@@ -74,10 +74,12 @@ public class UserController {
         return apiResponse;
     }
 
-    @GetMapping()
-    APIResponse<List<User>> getUsers() {
-        return APIResponse.<List<User>>builder().result(userService.getUsers()).build();
-    }
+
+//    @GetMapping()
+//    APIResponse<List<User>> getMyInfo() {
+//        return APIResponse.<List<User>>builder().result(userService.getUsers()).build();
+//    }
+
 
     //    @PostMapping("/booking")
     //    APIResponse<UserResponse> createBooking(@RequestBody @Valid CreateBookingRequest request){

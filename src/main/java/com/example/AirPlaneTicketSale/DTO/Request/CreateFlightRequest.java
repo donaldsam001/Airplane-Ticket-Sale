@@ -23,7 +23,6 @@ public class CreateFlightRequest {
     // standard base price for an adult in the default class; use pricing rules in services for class/discounts
     BigDecimal basePrice;
     // total seats (from aircraft ideally) and available seats
-    Integer totalSeats;
     Integer availableSeats;
     String fareRules; // could store JSON describing fare classes
 

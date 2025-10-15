@@ -5,6 +5,7 @@ import com.example.AirPlaneTicketSale.DTO.Request.CreateAirlineRequest;
 import com.example.AirPlaneTicketSale.DTO.Request.CreateAirportRequest;
 import com.example.AirPlaneTicketSale.DTO.Request.CreateFlightRequest;
 import com.example.AirPlaneTicketSale.DTO.Respone.*;
+import com.example.AirPlaneTicketSale.Entity.*;
 import com.example.AirPlaneTicketSale.Service.AdminService;
 import com.example.AirPlaneTicketSale.Service.FlightServiceImpl;
 import jakarta.validation.Valid;
@@ -12,10 +13,9 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/admin")
@@ -53,4 +53,48 @@ public class AdminController {
         apiResponse.setResult(adminService.createAirline(request));
         return apiResponse;
     }
+
+    // GET LIST USER(FULL INFO)
+    @GetMapping("listUsers")
+    APIResponse<List<User>> getUsers() {
+        return APIResponse.<List<User>>builder().result(adminService.getUsers()).build();
+    }
+
+    // GET LIST AIRPORT(FULL AIRPORT)
+    @GetMapping("listAirports")
+    APIResponse<List<Airport>> getAirports() {
+        return APIResponse.<List<Airport>>builder().result(adminService.getAirports()).build();
+    }
+
+    // GET LIST AIRLINE(FULL AIRPORT)
+    @GetMapping("listAirlines")
+    APIResponse<List<Airline>> getAirlines() {
+        return APIResponse.<List<Airline>>builder().result(adminService.getAirlines()).build();
+    }
+
+    // GET LIST AIRCRAFT(FULL AIRPORT)
+    @GetMapping("listAircrafts")
+    APIResponse<List<Aircraft>> getAircrafts() {
+        return APIResponse.<List<Aircraft>>builder().result(adminService.getAircrafts()).build();
+    }
+
+    // GET LIST AIRCRAFT(FULL AIRPORT)
+    @GetMapping("listFlights")
+    APIResponse<List<Flight>> getFlights() {
+        return APIResponse.<List<Flight>>builder().result(adminService.getFlights()).build();
+    }
+
+    // GET LIST AIRCRAFT(FULL AIRPORT)
+    @GetMapping("listBookings")
+    APIResponse<List<Booking>> getBookings() {
+        return APIResponse.<List<Booking>>builder().result(adminService.getBookings()).build();
+    }
+
+    // GET LIST AIRCRAFT(FULL AIRPORT)
+    @GetMapping("listPayments")
+    APIResponse<List<Payment>> getPayments() {
+        return APIResponse.<List<Payment>>builder().result(adminService.getPayments()).build();
+    }
+
+
 }
