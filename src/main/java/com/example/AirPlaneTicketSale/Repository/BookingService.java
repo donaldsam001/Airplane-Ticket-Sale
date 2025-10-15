@@ -5,7 +5,7 @@ import java.util.Optional;
 import com.example.AirPlaneTicketSale.DTO.Request.CancelRequest;
 import com.example.AirPlaneTicketSale.DTO.Request.CreateBookingRequest;
 import com.example.AirPlaneTicketSale.DTO.Respone.BookingResponse;
-import com.example.AirPlaneTicketSale.DTO.Respone.PaymentConfirmation;
+import com.example.AirPlaneTicketSale.Entity.PaymentConfirmation;
 import com.example.AirPlaneTicketSale.Entity.Booking;
 
 public interface BookingService {

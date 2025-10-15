@@ -8,7 +8,8 @@ import java.util.UUID;
 import com.example.AirPlaneTicketSale.DTO.Request.CancelRequest;
 import com.example.AirPlaneTicketSale.DTO.Request.CreateBookingRequest;
 import com.example.AirPlaneTicketSale.DTO.Respone.BookingResponse;
-import com.example.AirPlaneTicketSale.DTO.Respone.PaymentConfirmation;
+import com.example.AirPlaneTicketSale.DTO.Respone.PaymentGatewayResponse;
+import com.example.AirPlaneTicketSale.Entity.PaymentConfirmation;
 import com.example.AirPlaneTicketSale.Entity.*;
 import com.example.AirPlaneTicketSale.Mapper.BookingMapper;
 import com.example.AirPlaneTicketSale.Repository.*;
@@ -31,6 +32,8 @@ public class BookingServiceImpl implements BookingService {
     TicketRepository ticketRepository;
     FlightRepository flightRepository;
     BookingMapper bookingMapper;
+    PaymentService paymentService;
+
 
     @Override
     public BookingResponse createBooking(CreateBookingRequest request) {
@@ -49,11 +52,39 @@ public class BookingServiceImpl implements BookingService {
         booking.setStatus(BookingStatus.CREATED);
         booking.setPaymentStatus(PaymentStatus.PENDING);
         booking.getPassengers().forEach(p -> p.setBooking(booking));
+        bookingRepository.save(booking);
 
-//        booking.setPassengers(request.getPassengers());
-        return bookingMapper.toBookingResponse(bookingRepository.save(booking));
+        paymentService.initiatePayment(booking.getId(), null); // you can pass a PaymentRequest if needed
+
+        return bookingMapper.toBookingResponse(booking);
     }
 
+    @Override
+    public Booking confirmBookingPayment(String bookingCode, PaymentConfirmation confirmation) {
+        log.info("Confirming payment for booking {}", bookingCode);
+
+        Booking booking = bookingRepository.findByBookingCode(bookingCode)
+                .orElseThrow(() -> new IllegalArgumentException("Booking not found: " + bookingCode));
+
+        // ✅ Delegate to PaymentService for confirmation logic
+        paymentService.handlePaymentCallback(
+                new PaymentGatewayResponse(
+                        confirmation.getTransactionRef(),
+                        confirmation.getAmount(),
+                        confirmation.getPaymentMethod(),
+                        confirmation.getPaymentStatus(),
+                        confirmation.getGatewayResponse()
+                )
+        );
+
+        // 🔄 Refresh booking after payment update
+        booking = bookingRepository.findByBookingCode(bookingCode)
+                .orElseThrow(() -> new IllegalArgumentException("Booking not found after update"));
+
+        return booking;
+    }
+
+    /*
     @Override
     public Booking confirmBookingPayment(String bookingCode, PaymentConfirmation confirmation) {
         Booking booking = bookingRepository
@@ -103,6 +134,8 @@ public class BookingServiceImpl implements BookingService {
 
         return bookingRepository.save(booking);
     }
+    */
+
 
     @Override
     public Booking cancelBooking(String bookingCode, CancelRequest request) {
