@@ -1,12 +1,9 @@
 package com.example.AirPlaneTicketSale.DTO.Request;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.List;
 
-import com.example.AirPlaneTicketSale.Entity.BookingStatus;
 import com.example.AirPlaneTicketSale.Entity.Flight;
-import com.example.AirPlaneTicketSale.Entity.PaymentStatus;
 import com.example.AirPlaneTicketSale.Entity.User;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
@@ -25,7 +22,6 @@ public class CreateBookingRequest {
 
     /** The ID of the user making the booking (from authentication context) */
     User user;
-
 
     /** Total expected price (can be validated against system calculation) */
     BigDecimal totalPrice;

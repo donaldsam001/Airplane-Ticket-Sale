@@ -1,5 +1,7 @@
 package com.example.AirPlaneTicketSale.Service;
 
+import java.util.List;
+
 import com.example.AirPlaneTicketSale.DTO.Request.*;
 import com.example.AirPlaneTicketSale.DTO.Respone.*;
 import com.example.AirPlaneTicketSale.Entity.*;
@@ -14,8 +16,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @Service
@@ -46,31 +46,43 @@ public class AdminService {
         return userRepository.findAll();
     }
 
-    public List<Airport> getAirports(){
+    public List<Airport> getAirports() {
         return airportRepository.findAll();
     }
 
-    public List<Airline> getAirlines(){
+    public List<Airline> getAirlines() {
         return airlineRepository.findAll();
     }
 
-    public List<Aircraft> getAircrafts(){
+    public List<Aircraft> getAircrafts() {
         return aircraftRepository.findAll();
     }
 
-    public List<Flight> getFlights(){
+    public List<Flight> getFlights() {
         return flightRepository.findAll();
     }
 
-    public List<Booking> getBookings(){
+    public List<Booking> getBookings() {
         return bookingRepository.findAll();
     }
 
-    public List<Payment> getPayments(){
+    public List<Payment> getPayments() {
         return paymentRepository.findAll();
     }
 
+    public List<Booking> getBookings(String airlineCode, String aircraftCode, String airportCode, String flightNumber) {
+        log.info("Fetching bookings with airlineCode={}, aircraftCode={}, airportCode={}, flightNumber={}",
+                airlineCode, aircraftCode, airportCode, flightNumber);
 
+        try {
+            List<Booking> bookings = bookingRepository.findByFilters(airlineCode, aircraftCode, airportCode, flightNumber);
+            log.info("Found {} bookings", bookings.size());
+            return bookings;
+        } catch (Exception e) {
+            log.error("Error fetching bookings: {}", e.getMessage(), e);
+            throw new RuntimeException("Unable to fetch bookings", e);
+        }
+    }
 
     //    @Transactional
     //    public FlightResponse createFlight(CreateFlightRequest request) {
@@ -102,13 +114,13 @@ public class AdminService {
     //    }
 
     @Transactional
-    public AircraftResponse createAircraft(CreateAircraftRequest request) {
+    public AircraftResponse createAircraft(String airlineCode, CreateAircraftRequest request) {
         log.info("Create aircraft.");
 
         Airline airline = airlineRepository
-                .findByCode(request.getAirline().getCode())
+                .findByCode(airlineCode)
                 .orElseThrow(() -> new RuntimeException(
-                        "Airline not found: " + request.getAirline().getCode()));
+                        "Airline not found: " + airlineCode));
 
         Aircraft aircraft = aircraftMapper.toAircraft(request);
         //        aircraft.setSeatConfiguration(request.getSeatConfiguration()); // keep as JSON string

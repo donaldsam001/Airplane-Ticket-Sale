@@ -2,7 +2,6 @@ package com.example.AirPlaneTicketSale.Service;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
-import java.util.List;
 
 import com.example.AirPlaneTicketSale.DTO.Request.UserRegistrationRequest;
 import com.example.AirPlaneTicketSale.DTO.Respone.UserResponse;
@@ -48,8 +47,8 @@ public class UserServiceImpl implements UserService {
         return null;
     }
 
-//    public User getMyInfo(String email) {
-//        User user =  userRepository.findByEmail(email);
-//        return user;
-//    }
+    //    public User getMyInfo(String email) {
+    //        User user =  userRepository.findByEmail(email);
+    //        return user;
+    //    }
 }

@@ -29,7 +29,7 @@ public class Flight {
     private Long id;
 
     // Business flight number (e.g., TG102)
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private String flightNumber;
 
     @ManyToOne(optional = false)

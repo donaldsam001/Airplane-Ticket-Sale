@@ -10,7 +10,7 @@ import com.example.AirPlaneTicketSale.Entity.Flight;
 public interface FlightService {
     List<Flight> searchFlights(String fromCode, String toCode, LocalDateTime from, LocalDateTime to);
 
-    FlightResponse createFlight(CreateFlightRequest request);
+    FlightResponse createFlight(String airlineCode, String aircraftCode,String departurePort, String destinationPort, CreateFlightRequest request);
 
     Flight updateFlight(Long id, Flight flight);
 

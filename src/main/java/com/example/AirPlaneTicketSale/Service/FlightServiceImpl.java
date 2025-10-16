@@ -36,27 +36,27 @@ public class FlightServiceImpl implements FlightService {
     }
 
     @Override
-    public FlightResponse createFlight(CreateFlightRequest request) {
+    public FlightResponse createFlight(String airlineCode, String aircraftCode,String departurePort, String destinationPort, CreateFlightRequest request) {
         log.info("Create flight.");
         Airport departure = airportRepository1
-                .findByCode(request.getDepartureAirport().getCode())
+                .findByCode(departurePort)
                 .orElseThrow(() -> new RuntimeException("Departure airport not found: "
-                        + request.getDepartureAirport().getCode()));
+                        + departurePort));
 
         Airport destination = airportRepository2
-                .findByCode(request.getDestinationAirport().getCode())
+                .findByCode(destinationPort)
                 .orElseThrow(() -> new RuntimeException("Destination airport not found: "
-                        + request.getDestinationAirport().getCode()));
+                        + destinationPort));
 
         Aircraft aircraft = aircraftRepository1
-                .findByRegistrationNumber(request.getAircraft().getRegistrationNumber())
+                .findByRegistrationNumber(aircraftCode)
                 .orElseThrow(() -> new RuntimeException(
-                        "Aircraft not found: " + request.getAircraft().getRegistrationNumber()));
+                        "Aircraft not found: " + aircraftCode));
 
         Airline airline = airlineRepository
-                .findByCode(request.getAirline().getCode())
+                .findByCode(airlineCode)
                 .orElseThrow(() -> new RuntimeException(
-                        "Airline not found: " + request.getAirline().getCode()));
+                        "Airline not found: " + airlineCode));
 
         Flight flight = flightMapper.toFlight(request);
         flight.setDepartureAirport(departure);

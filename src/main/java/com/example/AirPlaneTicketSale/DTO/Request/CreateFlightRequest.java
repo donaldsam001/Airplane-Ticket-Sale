@@ -14,12 +14,12 @@ import lombok.experimental.FieldDefaults;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class CreateFlightRequest {
     String flightNumber;
-    Airport departureAirport;
-    Airport destinationAirport;
+//    Airport departureAirport;
+//    Airport destinationAirport;
     LocalDateTime departureTime;
     LocalDateTime arrivalTime;
-    Airline airline;
-    Aircraft aircraft;
+//    Airline airline;
+//    Aircraft aircraft;
     // standard base price for an adult in the default class; use pricing rules in services for class/discounts
     BigDecimal basePrice;
     // total seats (from aircraft ideally) and available seats

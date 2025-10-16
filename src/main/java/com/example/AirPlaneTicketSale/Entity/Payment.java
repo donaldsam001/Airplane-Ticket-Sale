@@ -10,7 +10,6 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import lombok.*;
 
-
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor

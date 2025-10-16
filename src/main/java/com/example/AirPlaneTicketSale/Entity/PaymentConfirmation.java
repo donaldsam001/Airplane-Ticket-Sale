@@ -1,12 +1,10 @@
 package com.example.AirPlaneTicketSale.Entity;
 
-import jakarta.persistence.Entity;
-import lombok.*;
-import lombok.experimental.FieldDefaults;
-
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+import lombok.*;
+import lombok.experimental.FieldDefaults;
 
 @Builder
 @NoArgsConstructor
@@ -14,7 +12,7 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @FieldDefaults(level = AccessLevel.PRIVATE)
-//@Entity
+// @Entity
 public class PaymentConfirmation {
     /** Unique reference/transaction ID from payment gateway */
     String transactionRef;
@@ -35,5 +33,5 @@ public class PaymentConfirmation {
     String gatewayResponse;
 
     /** Optional: currency code (if multi-currency support is needed) */
-//    private String currency;
+    //    private String currency;
 }
