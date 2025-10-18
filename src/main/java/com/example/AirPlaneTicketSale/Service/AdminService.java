@@ -84,35 +84,6 @@ public class AdminService {
         }
     }
 
-    //    @Transactional
-    //    public FlightResponse createFlight(CreateFlightRequest request) {
-    //        log.info("Create flight.");
-    //        Airport departure = airportRepository1.findByCode(request.getDepartureAirport().getCode())
-    //                .orElseThrow(() -> new RuntimeException("Departure airport not found: " +
-    // request.getDepartureAirport().getCode()));
-    //
-    //        Airport destination = airportRepository2.findByCode(request.getDestinationAirport().getCode())
-    //                .orElseThrow(() -> new RuntimeException("Destination airport not found: " +
-    // request.getDestinationAirport().getCode()));
-    //
-    //        Aircraft aircraft =
-    // aircraftRepository1.findByRegistrationNumber(request.getAircraft().getRegistrationNumber())
-    //                .orElseThrow(()-> new RuntimeException("Aircraft not found: "+
-    // request.getAircraft().getRegistrationNumber()));
-    //
-    //        Airline airline = airlineRepository.findByCode(request.getAirline().getCode())
-    //                .orElseThrow(() -> new RuntimeException("Airline not found: " + request.getAirline().getCode()));
-    //
-    //        Flight flight = flightMapper.toFlight(request);
-    //        flight.setDepartureAirport(departure);
-    //        flight.setDestinationAirport(destination);
-    //        flight.setAirline(airline);
-    //        flight.setAircraft(aircraft);
-    //        flight.setFareRules(request.getFareRules()); // keep JSON string as-is
-    //
-    //        return flightMapper.toFlightResponse(flightRepository.save(flight));
-    //    }
-
     @Transactional
     public AircraftResponse createAircraft(String airlineCode, CreateAircraftRequest request) {
         log.info("Create aircraft.");

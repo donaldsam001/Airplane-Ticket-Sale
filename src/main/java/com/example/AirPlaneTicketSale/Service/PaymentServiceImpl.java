@@ -25,26 +25,28 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Override
     public Payment initiatePayment(Long bookingId, PaymentRequest request) {
-        Booking booking = bookingRepository
-                .findById(bookingId)
+        Booking booking = bookingRepository.findById(bookingId)
                 .orElseThrow(() -> new IllegalArgumentException("Booking not found"));
+
+        if (request == null) {
+            request = new PaymentRequest();
+            request.setTransactionRef("TXN-" + System.currentTimeMillis());
+            request.setPaymentMethod(PaymentMethod.CREDIT_CARD);
+            request.setGatewayResponse("Auto-created pending payment");
+        }
 
         Payment payment = Payment.builder()
                 .booking(booking)
                 .transactionRef(request.getTransactionRef())
-                .amount(request.getAmount())
+                .amount(booking.getTotalPrice())
                 .paymentMethod(request.getPaymentMethod())
                 .status(PaymentStatus.PENDING)
                 .gatewayResponse(request.getGatewayResponse())
                 .build();
 
-        paymentRepository.save(payment);
-
-        // (Optional) call external gateway or return redirect URL
-        // e.g., return new PaymentGatewayResponse("https://gateway.com/pay?ref=" + request.getTransactionRef());
-
-        return payment;
+        return paymentRepository.save(payment);
     }
+
 
     @Override
     public Payment handlePaymentCallback(PaymentGatewayResponse response) {
@@ -59,6 +61,7 @@ public class PaymentServiceImpl implements PaymentService {
 
         //        if (response.isSuccess()) {
 
+        payment.setPaymentMethod(response.getPaymentMethod());
         payment.setStatus(response.getStatus());
         payment.setPaidAt(LocalDateTime.now());
         payment.setGatewayResponse(response.getGatewayResponse());
@@ -94,23 +97,6 @@ public class PaymentServiceImpl implements PaymentService {
 
             ticketRepository.save(ticket);
         });
-
-        //        // Issue tickets (same as your logic)
-        //        booking.getPassengers().forEach(p -> {
-        //            Ticket ticket = new Ticket(booking.getBookingCode(),flight.getFlightNumber(),
-        //                    seatNumber);
-        //            ticketRepository.save(ticket);
-        //        });
-        //        }
-
-        //        else {
-        //            payment.setStatus(PaymentStatus.FAILED);
-        //            paymentRepository.save(payment);
-        //
-        //            Booking booking = payment.getBooking();
-        //            booking.setPaymentStatus(PaymentStatus.FAILED);
-        //            bookingRepository.save(booking);
-        //        }
 
         return payment;
     }

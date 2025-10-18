@@ -8,6 +8,7 @@ import com.example.AirPlaneTicketSale.DTO.Respone.BookingResponse;
 import com.example.AirPlaneTicketSale.DTO.Respone.PaymentGatewayResponse;
 import com.example.AirPlaneTicketSale.DTO.Respone.UserResponse;
 import com.example.AirPlaneTicketSale.Entity.Payment;
+import com.example.AirPlaneTicketSale.Entity.User;
 import com.example.AirPlaneTicketSale.Service.BookingServiceImpl;
 import com.example.AirPlaneTicketSale.Service.PaymentServiceImpl;
 import com.example.AirPlaneTicketSale.Service.UserServiceImpl;
@@ -66,10 +67,10 @@ public class UserController {
         return apiResponse;
     }
 
-    //    @GetMapping()
-    //    APIResponse<List<User>> getMyInfo() {
-    //        return APIResponse.<List<User>>builder().result(userService.getUsers()).build();
-    //    }
+        @GetMapping("myInfo/{email}")
+        APIResponse<User> getMyInfo(@PathVariable String email) {
+            return APIResponse.<User>builder().result(userService.findByEmail(email)).build();
+        }
 
     //    @PostMapping("/booking")
     //    APIResponse<UserResponse> createBooking(@RequestBody @Valid CreateBookingRequest request){

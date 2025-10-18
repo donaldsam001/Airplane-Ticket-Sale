@@ -14,17 +14,8 @@ import lombok.experimental.FieldDefaults;
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class CreateBookingRequest {
-
-    String bookingCode;
-
-    /** The ID of the selected flight */
-    Flight flight;
-
     /** The ID of the user making the booking (from authentication context) */
     User user;
-
-    /** Total expected price (can be validated against system calculation) */
-    BigDecimal totalPrice;
 
     /** List of passengers to include in the booking */
     List<PassengerRequest> passengers;
