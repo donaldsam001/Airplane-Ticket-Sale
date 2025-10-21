@@ -29,7 +29,10 @@ public class Passenger {
     private PassengerType passengerType; // ADULT, CHILD, INFANT
 
     private LocalDate dateOfBirth;
+
+    @Column(unique = true)
     private String passportNumber;
+
     private String nationality;
 
     @ManyToOne(optional = false)

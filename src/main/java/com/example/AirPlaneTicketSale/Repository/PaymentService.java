@@ -7,5 +7,5 @@ import com.example.AirPlaneTicketSale.Entity.Payment;
 public interface PaymentService {
     Payment initiatePayment(Long bookingId, PaymentRequest request);
 
-    Payment handlePaymentCallback(PaymentGatewayResponse response); // idempotent
+    Payment handlePaymentCallback(String transactionRef, PaymentGatewayResponse response); // idempotent
 }

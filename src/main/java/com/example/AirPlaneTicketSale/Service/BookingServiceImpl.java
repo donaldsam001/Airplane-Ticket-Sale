@@ -11,6 +11,8 @@ import com.example.AirPlaneTicketSale.DTO.Respone.BookingResponse;
 import com.example.AirPlaneTicketSale.DTO.Respone.PaymentGatewayResponse;
 import com.example.AirPlaneTicketSale.Entity.*;
 import com.example.AirPlaneTicketSale.Entity.PaymentConfirmation;
+import com.example.AirPlaneTicketSale.Exception.AppException;
+import com.example.AirPlaneTicketSale.Exception.ErrorCode;
 import com.example.AirPlaneTicketSale.Mapper.BookingMapper;
 import com.example.AirPlaneTicketSale.Repository.*;
 import jakarta.transaction.Transactional;
@@ -40,17 +42,17 @@ public class BookingServiceImpl implements BookingService {
             String flightNumber,
             CreateBookingRequest request) {
         log.info("Booking...");
-        Flight flight = flightRepository
-                .findByFlightNumber(flightNumber)
-                .orElseThrow(() -> new RuntimeException(
-                        "Flight not found: " + flightNumber));
+        Flight flight = flightRepository.findByFlightNumber(flightNumber)
+                .orElseThrow(() -> new AppException(ErrorCode.FLIGHT_NOT_FOUND));
 
         User user = userRepository
                 .findByEmail(request.getUser().getEmail())
-                .orElseThrow(() -> new RuntimeException(
-                        "User not found: " + request.getUser().getEmail()));
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
-        String bookingCode = flightNumber + System.currentTimeMillis();
+        String bookingCode = flightNumber + "-" + System.currentTimeMillis();
+        if(bookingRepository.findByBookingCode(bookingCode).isPresent()){
+            throw new AppException(ErrorCode.BOOKING_EXISTED);
+        }
 
         Booking booking = bookingMapper.toBooking(request);
         booking.setBookedBy(user);
@@ -65,12 +67,20 @@ public class BookingServiceImpl implements BookingService {
         int passengerCount = booking.getPassengers().size();
         BigDecimal totalPrice = flight.getBasePrice()
                 .multiply(BigDecimal.valueOf(passengerCount));
+        if (totalPrice == null || totalPrice.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new AppException(ErrorCode.INVALID_PRICE);
+        }
+
         booking.setTotalPrice(totalPrice);
         bookingRepository.save(booking);
 
         // ✅ Auto-create a pending payment
         PaymentRequest paymentRequest = new PaymentRequest();
-        paymentRequest.setTransactionRef("TXN-" + System.currentTimeMillis());
+        String transactionRef = booking.getBookingCode() + "-"+ System.currentTimeMillis();
+        if (paymentRepository.findByTransactionRef(transactionRef).isPresent()){
+            throw new AppException(ErrorCode.PAYMENT_EXISTED);
+        }
+        paymentRequest.setTransactionRef(transactionRef);
         paymentRequest.setPaymentMethod(PaymentMethod.CREDIT_CARD); // or default
         paymentRequest.setGatewayResponse("Awaiting client payment");
 
@@ -87,11 +97,14 @@ public class BookingServiceImpl implements BookingService {
 
         Booking booking = bookingRepository1
                 .findByBookingCode(bookingCode)
-                .orElseThrow(() -> new IllegalArgumentException("Booking not found: " + bookingCode));
+                .orElseThrow(() -> new AppException(ErrorCode.BOOKING_NOT_FOUND));
+
+        Payment payment = paymentRepository
+                .findByTransactionRef(confirmation.getTransactionRef())
+                .orElseThrow(()->new AppException(ErrorCode.PAYMENT_NOT_FOUND));
 
         // ✅ Delegate to PaymentService for confirmation logic
-        paymentService.handlePaymentCallback(new PaymentGatewayResponse(
-                confirmation.getTransactionRef(),
+        paymentService.handlePaymentCallback(payment.getTransactionRef(), new PaymentGatewayResponse(
                 confirmation.getPaymentMethod(),
                 confirmation.getPaymentStatus(),
                 confirmation.getGatewayResponse()));
@@ -99,7 +112,7 @@ public class BookingServiceImpl implements BookingService {
         // 🔄 Refresh booking after payment update
         booking = bookingRepository
                 .findByBookingCode(bookingCode)
-                .orElseThrow(() -> new IllegalArgumentException("Booking not found after update"));
+                .orElseThrow(() -> new AppException(ErrorCode.BOOKING_NOT_FOUND));
 
         return booking;
     }

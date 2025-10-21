@@ -26,7 +26,7 @@ public class Aircraft {
     private String model;
 
     // Unique tail number if tracked
-    @Column(unique = true)
+    @Column(nullable = false, unique = true)
     private String registrationNumber;
 
     // total seats capacity

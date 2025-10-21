@@ -6,6 +6,8 @@ import java.util.Collections;
 import com.example.AirPlaneTicketSale.DTO.Request.UserRegistrationRequest;
 import com.example.AirPlaneTicketSale.DTO.Respone.UserResponse;
 import com.example.AirPlaneTicketSale.Entity.User;
+import com.example.AirPlaneTicketSale.Exception.AppException;
+import com.example.AirPlaneTicketSale.Exception.ErrorCode;
 import com.example.AirPlaneTicketSale.Mapper.UserMapper;
 import com.example.AirPlaneTicketSale.Repository.UserRepository;
 import com.example.AirPlaneTicketSale.Repository.UserService;
@@ -30,7 +32,7 @@ public class UserServiceImpl implements UserService {
     public UserResponse register(UserRegistrationRequest request) {
         log.info("Register");
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new IllegalArgumentException("Email already registered: " + request.getEmail());
+            throw new AppException(ErrorCode.USER_EXISTED);
         }
 
         User user = userMapper.toUser(request);
@@ -45,7 +47,6 @@ public class UserServiceImpl implements UserService {
     @Override
     public User findByEmail(String email) {
         return userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException(
-                        "User not found: " + email));
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
     }
 }

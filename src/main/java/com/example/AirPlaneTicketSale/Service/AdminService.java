@@ -5,6 +5,8 @@ import java.util.List;
 import com.example.AirPlaneTicketSale.DTO.Request.*;
 import com.example.AirPlaneTicketSale.DTO.Respone.*;
 import com.example.AirPlaneTicketSale.Entity.*;
+import com.example.AirPlaneTicketSale.Exception.AppException;
+import com.example.AirPlaneTicketSale.Exception.ErrorCode;
 import com.example.AirPlaneTicketSale.Mapper.AircraftMapper;
 import com.example.AirPlaneTicketSale.Mapper.AirlineMapper;
 import com.example.AirPlaneTicketSale.Mapper.AirportMapper;
@@ -15,6 +17,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
@@ -90,18 +93,37 @@ public class AdminService {
 
         Airline airline = airlineRepository
                 .findByCode(airlineCode)
-                .orElseThrow(() -> new RuntimeException(
-                        "Airline not found: " + airlineCode));
+                .orElseThrow(() -> new AppException(ErrorCode.AIRLINE_NOT_FOUND));
+
+        String registrationNumber = request.getRegistrationNumber();
+        if(aircraftRepository.findByRegistrationNumber(registrationNumber).isPresent()){
+            throw new AppException(ErrorCode.AIRCRAFT_EXISTED);
+        }
+        if(request.getTotalSeats()<=0){
+            throw new AppException(ErrorCode.INVALID_TOTAL_SEATS);
+        }
 
         Aircraft aircraft = aircraftMapper.toAircraft(request);
-        //        aircraft.setSeatConfiguration(request.getSeatConfiguration()); // keep as JSON string
         aircraft.setAirline(airline);
 
-        return aircraftMapper.toAircraftResponse(aircraftRepository.save(aircraft));
+        try {
+            Aircraft savedAircraft = aircraftRepository.save(aircraft);
+            return aircraftMapper.toAircraftResponse(savedAircraft);
+        } catch (DataIntegrityViolationException e) {
+            // 5️⃣ Catch DB constraint violations (e.g., unique key duplicate)
+            log.error("Aircraft with registration number {} already exists", registrationNumber, e);
+            throw new AppException(ErrorCode.AIRCRAFT_EXISTED);
+        } catch (Exception e) {
+            log.error("Unexpected error creating aircraft", e);
+            throw new RuntimeException(e);
+        }
     }
 
     public AirlineResponse createAirline(CreateAirlineRequest request) {
         log.info("Create airline.");
+        if(airlineRepository.findByCode(request.getCode()).isPresent()){
+            throw new AppException(ErrorCode.AIRLINE_EXISTED);
+        }
 
         Airline airline = airlineMapper.toAirline(request);
 
@@ -110,7 +132,9 @@ public class AdminService {
 
     public AirportResponse createAirport(CreateAirportRequest request) {
         log.info("Create airport.");
-
+        if(airportRepository.findByCode(request.getCode()).isPresent()){
+            throw new AppException(ErrorCode.AIRPORT_EXISTED);
+        }
         Airport airport = airportMapper.toAirport(request);
 
         return airportMapper.toAirportResponse(airportRepository.save(airport));

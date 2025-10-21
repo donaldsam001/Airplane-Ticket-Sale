@@ -42,10 +42,10 @@ public class UserController {
     }
 
     // Step 2: Handle callback from payment gateway
-    @PostMapping("/payment/callback")
-    public APIResponse<Payment> handlePaymentCallback(@RequestBody PaymentGatewayResponse callbackResponse) {
+    @PostMapping("/payment/callback/{transactionRef}")
+    public APIResponse<Payment> handlePaymentCallback(@PathVariable String transactionRef, @RequestBody PaymentGatewayResponse callbackResponse) {
         APIResponse<Payment> response = new APIResponse<>();
-        Payment payment = paymentService.handlePaymentCallback(callbackResponse);
+        Payment payment = paymentService.handlePaymentCallback(transactionRef, callbackResponse);
         response.setResult(payment);
         response.setMessage("Payment status updated from gateway.");
         return response;
@@ -79,5 +79,4 @@ public class UserController {
     //
     //        return apiResponse;
     //    }
-
 }

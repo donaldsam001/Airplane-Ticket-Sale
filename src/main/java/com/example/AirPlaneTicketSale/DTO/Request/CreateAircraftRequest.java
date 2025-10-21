@@ -14,6 +14,7 @@ public class CreateAircraftRequest {
     String registrationNumber;
     Integer totalSeats;
     String seatConfiguration;
+
 //    Airline airline;
-    //    List<Flight> flights;
+//    List<Flight> flights;
 }

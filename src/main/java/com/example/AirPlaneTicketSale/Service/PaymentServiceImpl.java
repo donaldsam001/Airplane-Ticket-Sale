@@ -6,6 +6,8 @@ import java.time.LocalDateTime;
 import com.example.AirPlaneTicketSale.DTO.Request.PaymentRequest;
 import com.example.AirPlaneTicketSale.DTO.Respone.PaymentGatewayResponse;
 import com.example.AirPlaneTicketSale.Entity.*;
+import com.example.AirPlaneTicketSale.Exception.AppException;
+import com.example.AirPlaneTicketSale.Exception.ErrorCode;
 import com.example.AirPlaneTicketSale.Repository.*;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -30,7 +32,11 @@ public class PaymentServiceImpl implements PaymentService {
 
         if (request == null) {
             request = new PaymentRequest();
-            request.setTransactionRef("TXN-" + System.currentTimeMillis());
+            String transactionRef = booking.getBookingCode() + "-"+ System.currentTimeMillis();
+            if (paymentRepository.findByTransactionRef(transactionRef).isPresent()){
+                throw new AppException(ErrorCode.PAYMENT_EXISTED);
+            }
+            request.setTransactionRef(transactionRef);
             request.setPaymentMethod(PaymentMethod.CREDIT_CARD);
             request.setGatewayResponse("Auto-created pending payment");
         }
@@ -49,13 +55,13 @@ public class PaymentServiceImpl implements PaymentService {
 
 
     @Override
-    public Payment handlePaymentCallback(PaymentGatewayResponse response) {
+    public Payment handlePaymentCallback(String transactionRef, PaymentGatewayResponse response) {
         Payment payment = paymentRepository
-                .findByTransactionRef(response.getTransactionRef())
-                .orElseThrow(() -> new IllegalArgumentException("Invalid transaction reference"));
+                .findByTransactionRef(transactionRef)
+                .orElseThrow(() -> new AppException(ErrorCode.PAYMENT_NOT_FOUND));
 
         if (payment.getStatus() != PaymentStatus.PENDING) {
-            log.info("Payment {} already processed, skipping.", response.getTransactionRef());
+            log.info("Payment {} already processed, skipping.", transactionRef);
             return payment; // Idempotent: do not reprocess
         }
 
