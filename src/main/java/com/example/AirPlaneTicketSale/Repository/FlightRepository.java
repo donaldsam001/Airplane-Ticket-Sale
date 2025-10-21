@@ -11,6 +11,8 @@ import org.springframework.stereotype.Repository;
 public interface FlightRepository extends JpaRepository<Flight, Long> {
     List<Flight> findByDepartureAirportCodeAndDestinationAirportCodeAndDepartureTimeBetween(
             String departureCode, String destinationCode, LocalDateTime from, LocalDateTime to);
+
     Optional<Flight> findByFlightNumber(String flightNumber);
+
     Optional<Flight> findByFlightNumberAndDepartureTime(String flightNumber, LocalDateTime departureTime);
 }

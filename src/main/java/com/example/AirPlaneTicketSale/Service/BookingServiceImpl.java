@@ -3,14 +3,16 @@ package com.example.AirPlaneTicketSale.Service;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Optional;
-import java.util.UUID;
 
 import com.example.AirPlaneTicketSale.DTO.Request.CancelRequest;
 import com.example.AirPlaneTicketSale.DTO.Request.CreateBookingRequest;
+import com.example.AirPlaneTicketSale.DTO.Request.PaymentRequest;
 import com.example.AirPlaneTicketSale.DTO.Respone.BookingResponse;
 import com.example.AirPlaneTicketSale.DTO.Respone.PaymentGatewayResponse;
-import com.example.AirPlaneTicketSale.Entity.PaymentConfirmation;
 import com.example.AirPlaneTicketSale.Entity.*;
+import com.example.AirPlaneTicketSale.Entity.PaymentConfirmation;
+import com.example.AirPlaneTicketSale.Exception.AppException;
+import com.example.AirPlaneTicketSale.Exception.ErrorCode;
 import com.example.AirPlaneTicketSale.Mapper.BookingMapper;
 import com.example.AirPlaneTicketSale.Repository.*;
 import jakarta.transaction.Transactional;
@@ -35,27 +37,56 @@ public class BookingServiceImpl implements BookingService {
     BookingMapper bookingMapper;
     PaymentService paymentService;
 
-
     @Override
-    public BookingResponse createBooking(CreateBookingRequest request) {
+    public BookingResponse createBooking(
+            String flightNumber,
+            CreateBookingRequest request) {
         log.info("Booking...");
-        Flight flight = flightRepository.findByFlightNumber(request.getFlight().getFlightNumber())
-                .orElseThrow(() -> new RuntimeException("Flight not found: " + request.getFlight().getFlightNumber()));
+        Flight flight = flightRepository.findByFlightNumber(flightNumber)
+                .orElseThrow(() -> new AppException(ErrorCode.FLIGHT_NOT_FOUND));
 
-        User user = userRepository.findByEmail(request.getUser().getEmail())
-                .orElseThrow(() -> new RuntimeException("User not found: " + request.getUser().getEmail()));
+        User user = userRepository
+                .findByEmail(request.getUser().getEmail())
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+
+        String bookingCode = flightNumber + "-" + System.currentTimeMillis();
+        if(bookingRepository.findByBookingCode(bookingCode).isPresent()){
+            throw new AppException(ErrorCode.BOOKING_EXISTED);
+        }
 
         Booking booking = bookingMapper.toBooking(request);
         booking.setBookedBy(user);
         booking.setFlight(flight);
-        booking.setBookingCode(request.getBookingCode());
+        booking.setBookingCode(bookingCode);
         booking.setCreatedAt(LocalDateTime.now());
         booking.setStatus(BookingStatus.CREATED);
         booking.setPaymentStatus(PaymentStatus.PENDING);
         booking.getPassengers().forEach(p -> p.setBooking(booking));
+
+        // ✅ Calculate total price
+        int passengerCount = booking.getPassengers().size();
+        BigDecimal totalPrice = flight.getBasePrice()
+                .multiply(BigDecimal.valueOf(passengerCount));
+        if (totalPrice == null || totalPrice.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new AppException(ErrorCode.INVALID_PRICE);
+        }
+
+        booking.setTotalPrice(totalPrice);
         bookingRepository.save(booking);
 
-//        paymentService.initiatePayment(booking.getId(), null); // you can pass a PaymentRequest if needed
+        // ✅ Auto-create a pending payment
+        PaymentRequest paymentRequest = new PaymentRequest();
+        String transactionRef = booking.getBookingCode() + "-"+ System.currentTimeMillis();
+        if (paymentRepository.findByTransactionRef(transactionRef).isPresent()){
+            throw new AppException(ErrorCode.PAYMENT_EXISTED);
+        }
+        paymentRequest.setTransactionRef(transactionRef);
+        paymentRequest.setPaymentMethod(PaymentMethod.CREDIT_CARD); // or default
+        paymentRequest.setGatewayResponse("Awaiting client payment");
+
+        paymentService.initiatePayment(booking.getId(), paymentRequest);
+
+        log.info("Booking created with pending payment initialized.");
 
         return bookingMapper.toBookingResponse(booking);
     }
@@ -64,79 +95,27 @@ public class BookingServiceImpl implements BookingService {
     public Booking confirmBookingPayment(String bookingCode, PaymentConfirmation confirmation) {
         log.info("Confirming payment for booking {}", bookingCode);
 
-        Booking booking = bookingRepository1.findByBookingCode(bookingCode)
-                .orElseThrow(() -> new IllegalArgumentException("Booking not found: " + bookingCode));
+        Booking booking = bookingRepository1
+                .findByBookingCode(bookingCode)
+                .orElseThrow(() -> new AppException(ErrorCode.BOOKING_NOT_FOUND));
+
+        Payment payment = paymentRepository
+                .findByTransactionRef(confirmation.getTransactionRef())
+                .orElseThrow(()->new AppException(ErrorCode.PAYMENT_NOT_FOUND));
 
         // ✅ Delegate to PaymentService for confirmation logic
-        paymentService.handlePaymentCallback(
-                new PaymentGatewayResponse(
-                        confirmation.getTransactionRef(),
-                        confirmation.getAmount(),
-                        confirmation.getPaymentMethod(),
-                        confirmation.getPaymentStatus(),
-                        confirmation.getGatewayResponse()
-                )
-        );
+        paymentService.handlePaymentCallback(payment.getTransactionRef(), new PaymentGatewayResponse(
+                confirmation.getPaymentMethod(),
+                confirmation.getPaymentStatus(),
+                confirmation.getGatewayResponse()));
 
         // 🔄 Refresh booking after payment update
-        booking = bookingRepository.findByBookingCode(bookingCode)
-                .orElseThrow(() -> new IllegalArgumentException("Booking not found after update"));
+        booking = bookingRepository
+                .findByBookingCode(bookingCode)
+                .orElseThrow(() -> new AppException(ErrorCode.BOOKING_NOT_FOUND));
 
         return booking;
     }
-
-    /*
-    @Override
-    public Booking confirmBookingPayment(String bookingCode, PaymentConfirmation confirmation) {
-        Booking booking = bookingRepository
-                .findByBookingCode(bookingCode)
-                .orElseThrow(() -> new IllegalArgumentException("Booking not found: " + bookingCode));
-
-        if (confirmation.getPaymentStatus() != PaymentStatus.PAID) {
-            booking.setPaymentStatus(PaymentStatus.FAILED);
-            return bookingRepository.save(booking);
-        }
-
-        // Record the payment
-        Payment payment = new Payment();
-        payment.setTransactionRef(confirmation.getTransactionRef());
-        payment.setBooking(booking);
-        payment.setAmount(confirmation.getAmount());
-        payment.setPaymentMethod(confirmation.getPaymentMethod());
-        payment.setStatus(confirmation.getPaymentStatus());
-        payment.setPaidAt(confirmation.getPaidAt());
-        payment.setGatewayResponse(confirmation.getGatewayResponse());
-        paymentRepository.save(payment);
-
-        // Update booking payment status
-        booking.setPaymentStatus(PaymentStatus.PAID);
-        booking.setStatus(BookingStatus.CONFIRMED);
-
-        // Issue tickets for each passenger
-        booking.getPassengers().forEach(passenger -> {
-            Ticket ticket = new Ticket();
-            ticket.setTicketNumber(UUID.randomUUID().toString());
-            ticket.setBooking(booking);
-            ticket.setFlight(booking.getFlight());
-            ticket.setPassenger(passenger);
-            ticket.setPrice(confirmation
-                    .getAmount()
-                    .divide(BigDecimal.valueOf(booking.getPassengers().size())));
-            ticket.setStatus(TicketStatus.ISSUED);
-            ticket.setIssuedAt(LocalDateTime.now());
-            ticketRepository.save(ticket);
-        });
-
-        // Decrease available seats on the flight
-        Flight flight = booking.getFlight();
-        flight.setAvailableSeats(
-                flight.getAvailableSeats() - booking.getPassengers().size());
-        flightRepository.save(flight);
-
-        return bookingRepository.save(booking);
-    }
-    */
-
 
     @Override
     public Booking cancelBooking(String bookingCode, CancelRequest request) {

@@ -1,5 +1,6 @@
 package com.example.AirPlaneTicketSale.DTO.Request;
 
+import com.example.AirPlaneTicketSale.Validator.PasswordConstraint;
 import jakarta.validation.constraints.Pattern;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
@@ -12,7 +13,7 @@ import lombok.experimental.FieldDefaults;
 public class UserRegistrationRequest {
     String email;
 
-    //    @PasswordConstraint(message = "PASSWORD_INVALID")
+    @PasswordConstraint(message = "PASSWORD_INVALID")
     String passwordHash;
 
     @Pattern(regexp = "^[A-Za-z]+$", message = "First name must contain only letters")

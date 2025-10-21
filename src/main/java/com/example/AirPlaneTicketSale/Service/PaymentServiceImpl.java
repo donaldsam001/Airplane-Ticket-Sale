@@ -1,17 +1,19 @@
 package com.example.AirPlaneTicketSale.Service;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
 import com.example.AirPlaneTicketSale.DTO.Request.PaymentRequest;
 import com.example.AirPlaneTicketSale.DTO.Respone.PaymentGatewayResponse;
 import com.example.AirPlaneTicketSale.Entity.*;
+import com.example.AirPlaneTicketSale.Exception.AppException;
+import com.example.AirPlaneTicketSale.Exception.ErrorCode;
 import com.example.AirPlaneTicketSale.Repository.*;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
@@ -28,35 +30,44 @@ public class PaymentServiceImpl implements PaymentService {
         Booking booking = bookingRepository.findById(bookingId)
                 .orElseThrow(() -> new IllegalArgumentException("Booking not found"));
 
+        if (request == null) {
+            request = new PaymentRequest();
+            String transactionRef = booking.getBookingCode() + "-"+ System.currentTimeMillis();
+            if (paymentRepository.findByTransactionRef(transactionRef).isPresent()){
+                throw new AppException(ErrorCode.PAYMENT_EXISTED);
+            }
+            request.setTransactionRef(transactionRef);
+            request.setPaymentMethod(PaymentMethod.CREDIT_CARD);
+            request.setGatewayResponse("Auto-created pending payment");
+        }
+
         Payment payment = Payment.builder()
                 .booking(booking)
                 .transactionRef(request.getTransactionRef())
-                .amount(request.getAmount())
+                .amount(booking.getTotalPrice())
                 .paymentMethod(request.getPaymentMethod())
                 .status(PaymentStatus.PENDING)
                 .gatewayResponse(request.getGatewayResponse())
                 .build();
 
-        paymentRepository.save(payment);
-
-        // (Optional) call external gateway or return redirect URL
-        // e.g., return new PaymentGatewayResponse("https://gateway.com/pay?ref=" + request.getTransactionRef());
-
-        return payment;
+        return paymentRepository.save(payment);
     }
 
+
     @Override
-    public Payment handlePaymentCallback(PaymentGatewayResponse response) {
-        Payment payment = paymentRepository.findByTransactionRef(response.getTransactionRef())
-                .orElseThrow(() -> new IllegalArgumentException("Invalid transaction reference"));
+    public Payment handlePaymentCallback(String transactionRef, PaymentGatewayResponse response) {
+        Payment payment = paymentRepository
+                .findByTransactionRef(transactionRef)
+                .orElseThrow(() -> new AppException(ErrorCode.PAYMENT_NOT_FOUND));
 
         if (payment.getStatus() != PaymentStatus.PENDING) {
-            log.info("Payment {} already processed, skipping.", response.getTransactionRef());
+            log.info("Payment {} already processed, skipping.", transactionRef);
             return payment; // Idempotent: do not reprocess
         }
 
-//        if (response.isSuccess()) {
+        //        if (response.isSuccess()) {
 
+        payment.setPaymentMethod(response.getPaymentMethod());
         payment.setStatus(response.getStatus());
         payment.setPaidAt(LocalDateTime.now());
         payment.setGatewayResponse(response.getGatewayResponse());
@@ -85,8 +96,7 @@ public class PaymentServiceImpl implements PaymentService {
                     .flight(flight)
                     .passenger(passenger)
                     .seatNumber(seatNumber)
-                    .price(payment.getAmount().divide(
-                            BigDecimal.valueOf(usedSeats))) // equally divided per passenger
+                    .price(payment.getAmount().divide(BigDecimal.valueOf(usedSeats))) // equally divided per passenger
                     .status(TicketStatus.ISSUED)
                     .issuedAt(LocalDateTime.now())
                     .build();
@@ -94,30 +104,11 @@ public class PaymentServiceImpl implements PaymentService {
             ticketRepository.save(ticket);
         });
 
-
-//        // Issue tickets (same as your logic)
-//        booking.getPassengers().forEach(p -> {
-//            Ticket ticket = new Ticket(booking.getBookingCode(),flight.getFlightNumber(),
-//                    seatNumber);
-//            ticketRepository.save(ticket);
-//        });
-//        }
-
-//        else {
-//            payment.setStatus(PaymentStatus.FAILED);
-//            paymentRepository.save(payment);
-//
-//            Booking booking = payment.getBooking();
-//            booking.setPaymentStatus(PaymentStatus.FAILED);
-//            bookingRepository.save(booking);
-//        }
-
         return payment;
     }
 
-
     private String generateTicketNumber() {
-        return "TKT-" + System.currentTimeMillis() + "-" + (int)(Math.random() * 1000);
+        return "TKT-" + System.currentTimeMillis() + "-" + (int) (Math.random() * 1000);
     }
 
     private String assignSeat(Flight flight) {
@@ -126,5 +117,4 @@ public class PaymentServiceImpl implements PaymentService {
         int usedSeats = totalSeats - flight.getAvailableSeats();
         return String.format("%dA", usedSeats + 1);
     }
-
 }

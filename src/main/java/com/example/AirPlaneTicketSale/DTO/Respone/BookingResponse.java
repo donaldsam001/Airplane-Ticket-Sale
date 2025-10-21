@@ -23,7 +23,6 @@ public class BookingResponse {
     /** The ID of the user making the booking (from authentication context) */
     User user;
 
-
     /** Total expected price (can be validated against system calculation) */
     BigDecimal totalPrice;
 

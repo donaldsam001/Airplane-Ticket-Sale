@@ -1,5 +1,7 @@
 package com.example.AirPlaneTicketSale.Controller;
 
+import java.util.List;
+
 import com.example.AirPlaneTicketSale.DTO.Request.CreateAircraftRequest;
 import com.example.AirPlaneTicketSale.DTO.Request.CreateAirlineRequest;
 import com.example.AirPlaneTicketSale.DTO.Request.CreateAirportRequest;
@@ -15,8 +17,6 @@ import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-
 @RestController
 @RequestMapping("/admin")
 @Slf4j
@@ -26,10 +26,15 @@ public class AdminController {
     AdminService adminService;
     FlightServiceImpl flightService;
 
-    @PostMapping("/flight")
-    APIResponse<FlightResponse> createFlight(@RequestBody @Valid CreateFlightRequest request) {
+    @PostMapping("{airlineCode}/{aircraftCode}/{departureCode}/{destinationCode}/flight")
+    APIResponse<FlightResponse> createFlight(
+            @PathVariable String airlineCode,
+            @PathVariable String aircraftCode,
+            @PathVariable String departureCode,
+            @PathVariable String destinationCode,
+            @RequestBody @Valid CreateFlightRequest request) {
         APIResponse<FlightResponse> apiResponse = new APIResponse<>();
-        apiResponse.setResult(flightService.createFlight(request));
+        apiResponse.setResult(flightService.createFlight(airlineCode, aircraftCode, departureCode,destinationCode, request));
         return apiResponse;
     }
 
@@ -40,10 +45,10 @@ public class AdminController {
         return apiResponse;
     }
 
-    @PostMapping("/aircraft")
-    APIResponse<AircraftResponse> createAircraft(@RequestBody @Valid CreateAircraftRequest request) {
+    @PostMapping("/aircraft/{airlineCode}")
+    APIResponse<AircraftResponse> createAircraft(@PathVariable String airlineCode, @RequestBody @Valid CreateAircraftRequest request) {
         APIResponse<AircraftResponse> apiResponse = new APIResponse<>();
-        apiResponse.setResult(adminService.createAircraft(request));
+        apiResponse.setResult(adminService.createAircraft(airlineCode, request));
         return apiResponse;
     }
 
@@ -63,38 +68,60 @@ public class AdminController {
     // GET LIST AIRPORT(FULL AIRPORT)
     @GetMapping("listAirports")
     APIResponse<List<Airport>> getAirports() {
-        return APIResponse.<List<Airport>>builder().result(adminService.getAirports()).build();
+        return APIResponse.<List<Airport>>builder()
+                .result(adminService.getAirports())
+                .build();
     }
 
     // GET LIST AIRLINE(FULL AIRPORT)
     @GetMapping("listAirlines")
     APIResponse<List<Airline>> getAirlines() {
-        return APIResponse.<List<Airline>>builder().result(adminService.getAirlines()).build();
+        return APIResponse.<List<Airline>>builder()
+                .result(adminService.getAirlines())
+                .build();
     }
 
     // GET LIST AIRCRAFT(FULL AIRPORT)
     @GetMapping("listAircrafts")
     APIResponse<List<Aircraft>> getAircrafts() {
-        return APIResponse.<List<Aircraft>>builder().result(adminService.getAircrafts()).build();
+        return APIResponse.<List<Aircraft>>builder()
+                .result(adminService.getAircrafts())
+                .build();
     }
 
     // GET LIST AIRCRAFT(FULL AIRPORT)
     @GetMapping("listFlights")
     APIResponse<List<Flight>> getFlights() {
-        return APIResponse.<List<Flight>>builder().result(adminService.getFlights()).build();
+        return APIResponse.<List<Flight>>builder()
+                .result(adminService.getFlights())
+                .build();
     }
 
     // GET LIST AIRCRAFT(FULL AIRPORT)
     @GetMapping("listBookings")
     APIResponse<List<Booking>> getBookings() {
-        return APIResponse.<List<Booking>>builder().result(adminService.getBookings()).build();
+        return APIResponse.<List<Booking>>builder()
+                .result(adminService.getBookings())
+                .build();
+    }
+
+    @GetMapping("/bookings/{airlineCode}/{aircraftCode}/{airportCode}/{flightNumber}")
+    APIResponse<List<Booking>> searchBookings(
+            @PathVariable String airlineCode,
+            @PathVariable String aircraftCode,
+            @PathVariable String airportCode,
+            @PathVariable String flightNumber) {
+
+        return APIResponse.<List<Booking>>builder()
+                .result(adminService.getBookings(airlineCode, aircraftCode, airportCode, flightNumber))
+                .build();
     }
 
     // GET LIST AIRCRAFT(FULL AIRPORT)
     @GetMapping("listPayments")
     APIResponse<List<Payment>> getPayments() {
-        return APIResponse.<List<Payment>>builder().result(adminService.getPayments()).build();
+        return APIResponse.<List<Payment>>builder()
+                .result(adminService.getPayments())
+                .build();
     }
-
-
 }

@@ -1,5 +1,6 @@
 package com.example.AirPlaneTicketSale.Service;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -9,6 +10,8 @@ import com.example.AirPlaneTicketSale.Entity.Aircraft;
 import com.example.AirPlaneTicketSale.Entity.Airline;
 import com.example.AirPlaneTicketSale.Entity.Airport;
 import com.example.AirPlaneTicketSale.Entity.Flight;
+import com.example.AirPlaneTicketSale.Exception.AppException;
+import com.example.AirPlaneTicketSale.Exception.ErrorCode;
 import com.example.AirPlaneTicketSale.Mapper.FlightMapper;
 import com.example.AirPlaneTicketSale.Repository.*;
 import lombok.AccessLevel;
@@ -36,27 +39,37 @@ public class FlightServiceImpl implements FlightService {
     }
 
     @Override
-    public FlightResponse createFlight(CreateFlightRequest request) {
+    public FlightResponse createFlight(String airlineCode, String aircraftCode,String departurePort, String destinationPort, CreateFlightRequest request) {
         log.info("Create flight.");
         Airport departure = airportRepository1
-                .findByCode(request.getDepartureAirport().getCode())
-                .orElseThrow(() -> new RuntimeException("Departure airport not found: "
-                        + request.getDepartureAirport().getCode()));
+                .findByCode(departurePort)
+                .orElseThrow(() -> new AppException(ErrorCode.AIRPORT_NOT_FOUND));
 
         Airport destination = airportRepository2
-                .findByCode(request.getDestinationAirport().getCode())
-                .orElseThrow(() -> new RuntimeException("Destination airport not found: "
-                        + request.getDestinationAirport().getCode()));
+                .findByCode(destinationPort)
+                .orElseThrow(() -> new AppException(ErrorCode.AIRPORT_NOT_FOUND));
 
         Aircraft aircraft = aircraftRepository1
-                .findByRegistrationNumber(request.getAircraft().getRegistrationNumber())
-                .orElseThrow(() -> new RuntimeException(
-                        "Aircraft not found: " + request.getAircraft().getRegistrationNumber()));
+                .findByRegistrationNumber(aircraftCode)
+                .orElseThrow(() -> new AppException(ErrorCode.AIRCRAFT_NOT_FOUND));
 
         Airline airline = airlineRepository
-                .findByCode(request.getAirline().getCode())
-                .orElseThrow(() -> new RuntimeException(
-                        "Airline not found: " + request.getAirline().getCode()));
+                .findByCode(airlineCode)
+                .orElseThrow(() -> new AppException(ErrorCode.AIRLINE_NOT_FOUND));
+
+        if(request.getAvailableSeats()> aircraft.getTotalSeats() || request.getAvailableSeats() <= 0){
+            log.info("Invalid seat.");
+            throw new AppException(ErrorCode.INVALID_AVAILABLE_SEATS);
+        }
+
+        if(request.getBasePrice() == null || request.getBasePrice().compareTo(BigDecimal.ZERO) <= 0){
+            throw new AppException(ErrorCode.INVALID_PRICE);
+        }
+
+        if(flightRepository.findByFlightNumber(request.getFlightNumber()).isPresent()){
+            throw new AppException(ErrorCode.FLIGHT_EXISTED);
+        }
+
 
         Flight flight = flightMapper.toFlight(request);
         flight.setDepartureAirport(departure);
@@ -64,7 +77,6 @@ public class FlightServiceImpl implements FlightService {
         flight.setAirline(airline);
         flight.setAircraft(aircraft);
         flight.setTotalSeats(aircraft.getTotalSeats());
-        //        flight.setFareRules(flight.getFareRules()); // keep JSON string as-is
 
         return flightMapper.toFlightResponse(flightRepository.save(flight));
     }
