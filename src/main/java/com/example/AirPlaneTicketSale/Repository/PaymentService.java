@@ -8,4 +8,5 @@ public interface PaymentService {
     Payment initiatePayment(Long bookingId, PaymentRequest request);
 
     Payment handlePaymentCallback(String transactionRef, PaymentGatewayResponse response); // idempotent
+    Payment refunded(String transactionRef);
 }

@@ -1,0 +1,20 @@
+package com.example.AirPlaneTicketSale.DTO.Request;
+
+import lombok.*;
+import lombok.experimental.FieldDefaults;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+@Data // generate getter, setter, constructor...
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@FieldDefaults(level = AccessLevel.PRIVATE) // ATTRIBUTE DEFAULT IS PRIVATE
+public class UpdateFlightRequest {
+    LocalDateTime departureTime;
+    LocalDateTime arrivalTime;
+    BigDecimal basePrice;
+    Integer availableSeats;
+    String fareRules; // could store JSON describing fare classes
+}

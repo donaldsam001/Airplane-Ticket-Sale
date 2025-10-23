@@ -3,12 +3,19 @@ package com.example.AirPlaneTicketSale.Service;
 import java.time.LocalDateTime;
 import java.util.Collections;
 
+import com.example.AirPlaneTicketSale.DTO.Request.UpdateBookingRequest;
 import com.example.AirPlaneTicketSale.DTO.Request.UserRegistrationRequest;
+import com.example.AirPlaneTicketSale.DTO.Request.UserUpdateRequest;
+import com.example.AirPlaneTicketSale.DTO.Respone.BookingResponse;
 import com.example.AirPlaneTicketSale.DTO.Respone.UserResponse;
+import com.example.AirPlaneTicketSale.Entity.Booking;
+import com.example.AirPlaneTicketSale.Entity.Passenger;
 import com.example.AirPlaneTicketSale.Entity.User;
 import com.example.AirPlaneTicketSale.Exception.AppException;
 import com.example.AirPlaneTicketSale.Exception.ErrorCode;
+import com.example.AirPlaneTicketSale.Mapper.BookingMapper;
 import com.example.AirPlaneTicketSale.Mapper.UserMapper;
+import com.example.AirPlaneTicketSale.Repository.BookingRepository;
 import com.example.AirPlaneTicketSale.Repository.UserRepository;
 import com.example.AirPlaneTicketSale.Repository.UserService;
 import lombok.AccessLevel;
@@ -27,6 +34,9 @@ public class UserServiceImpl implements UserService {
     PasswordEncoder passwordEncoder = new BCryptPasswordEncoder(10);
     UserRepository userRepository;
     UserMapper userMapper;
+    BookingRepository bookingRepository;
+    BookingMapper bookingMapper;
+
 
     @Override
     public UserResponse register(UserRegistrationRequest request) {
@@ -49,4 +59,34 @@ public class UserServiceImpl implements UserService {
         return userRepository.findByEmail(email)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
     }
+
+    public UserResponse updateUser(String email, UserUpdateRequest request) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+
+        userMapper.updateUser(user, request);
+
+        return userMapper.toUserResponse(userRepository.save(user));
+
+    }
+    public BookingResponse updateBooking(String code, UpdateBookingRequest request) {
+        Booking booking = bookingRepository.findByBookingCode(code)
+                .orElseThrow(() -> new AppException(ErrorCode.BOOKING_NOT_FOUND));
+
+        bookingMapper.updateBooking(booking, request);
+
+        // ✅ ensure passengers know their booking
+        if (booking.getPassengers() != null) {
+            for (Passenger passenger : booking.getPassengers()) {
+                passenger.setBooking(booking);
+            }
+        }
+
+        booking.setStatus(request.getStatus());
+        return bookingMapper.toBookingResponse(bookingRepository.save(booking));
+    }
+
+    
+
+
 }

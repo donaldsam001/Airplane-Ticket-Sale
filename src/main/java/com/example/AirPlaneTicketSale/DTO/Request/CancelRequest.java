@@ -11,8 +11,8 @@ public class CancelRequest {
     private String reason;
 
     /** Whether a refund should be processed */
-    private boolean refundRequested;
+//    private boolean refundRequested;
 
     /** Optional refund amount if partial refund applies */
-    private BigDecimal refundAmount;
+//    private BigDecimal refundAmount;
 }

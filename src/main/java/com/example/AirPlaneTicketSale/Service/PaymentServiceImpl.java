@@ -107,6 +107,39 @@ public class PaymentServiceImpl implements PaymentService {
         return payment;
     }
 
+    @Override
+    public Payment refunded(String transactionRef){
+        Payment payment = paymentRepository
+                .findByTransactionRef(transactionRef)
+                .orElseThrow(() -> new AppException(ErrorCode.PAYMENT_NOT_FOUND));
+
+        payment.setStatus(PaymentStatus.REFUNDED);
+        payment.setPaidAt(LocalDateTime.now());
+        payment.setGatewayResponse("Refunded payment.");
+        paymentRepository.save(payment);
+
+        // Update booking and issue tickets
+        Booking booking = payment.getBooking();
+        booking.setPaymentStatus(payment.getStatus());
+        bookingRepository.save(booking);
+
+        // Update flight seat availability
+        Flight flight = booking.getFlight();
+        int usedSeats = booking.getPassengers().size();
+        flight.setAvailableSeats(flight.getAvailableSeats() + usedSeats);
+        flightRepository.save(flight);
+
+        booking.getPassengers().forEach(passenger -> {
+            Ticket ticket = ticketRepository.findByPassenger(passenger)
+                    .orElseThrow(()-> new AppException(ErrorCode.PASSENGER_NOT_FOUND));
+            ticket.setStatus(TicketStatus.REFUNDED);
+            ticket.setIssuedAt(LocalDateTime.now());
+            ticketRepository.save(ticket);
+        });
+
+        return payment;
+    }
+
     private String generateTicketNumber() {
         return "TKT-" + System.currentTimeMillis() + "-" + (int) (Math.random() * 1000);
     }

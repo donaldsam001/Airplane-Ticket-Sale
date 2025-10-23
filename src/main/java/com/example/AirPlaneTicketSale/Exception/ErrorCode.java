@@ -17,7 +17,7 @@ public enum ErrorCode {
     INVALID_TOTAL_SEATS(1064, "Total seats must have at least 50 - 300 seats."),
     INVALID_PRICE(1065, "Price > 0."),
     INVALID_AVAILABLE_SEATS(1066, "The available seat must < total seats."),
-
+    USER_ALREADY_DISABLED(8000,"User already disable."),
     // ==== NOT FOUND ERRORS (1000–1069) ====
     AIRLINE_NOT_FOUND(1071, "Airline not found in the system."),
     AIRCRAFT_NOT_FOUND(1072, "Aircraft not found in the system."),

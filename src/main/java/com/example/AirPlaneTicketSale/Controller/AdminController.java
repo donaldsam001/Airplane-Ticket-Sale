@@ -2,10 +2,7 @@ package com.example.AirPlaneTicketSale.Controller;
 
 import java.util.List;
 
-import com.example.AirPlaneTicketSale.DTO.Request.CreateAircraftRequest;
-import com.example.AirPlaneTicketSale.DTO.Request.CreateAirlineRequest;
-import com.example.AirPlaneTicketSale.DTO.Request.CreateAirportRequest;
-import com.example.AirPlaneTicketSale.DTO.Request.CreateFlightRequest;
+import com.example.AirPlaneTicketSale.DTO.Request.*;
 import com.example.AirPlaneTicketSale.DTO.Respone.*;
 import com.example.AirPlaneTicketSale.Entity.*;
 import com.example.AirPlaneTicketSale.Service.AdminService;
@@ -15,6 +12,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -58,6 +56,35 @@ public class AdminController {
         apiResponse.setResult(adminService.createAirline(request));
         return apiResponse;
     }
+
+    @PutMapping("/airline/update/{code}")
+    APIResponse<AirlineResponse> updateAirline(@PathVariable String code, @RequestBody UpdateAirlineRequest request) {
+        APIResponse<AirlineResponse> apiResponse = new APIResponse<>();
+        apiResponse.setResult(adminService.updateAirline(code, request));
+        return apiResponse;
+    }
+
+    @PutMapping("/airport/{code}")
+    APIResponse<AirportResponse> updateAirport(@PathVariable String code, @RequestBody UpdateAirportRequest request) {
+        APIResponse<AirportResponse> apiResponse = new APIResponse<>();
+        apiResponse.setResult(adminService.updateAirport(code, request));
+        return apiResponse;
+    }
+
+    @PutMapping("/aircraft/{code}")
+    APIResponse<AircraftResponse> updateAircraft(@PathVariable String code, @RequestBody UpdateAircraftRequest request) {
+        APIResponse<AircraftResponse> apiResponse = new APIResponse<>();
+        apiResponse.setResult(adminService.updateAircraft(code, request));
+        return apiResponse;
+    }
+
+    @PutMapping("/flight/{code}")
+    APIResponse<FlightResponse> updateFlight(@PathVariable String code, @RequestBody UpdateFlightRequest request) {
+        APIResponse<FlightResponse> apiResponse = new APIResponse<>();
+        apiResponse.setResult(adminService.updateFlight(code, request));
+        return apiResponse;
+    }
+
 
     // GET LIST USER(FULL INFO)
     @GetMapping("listUsers")
@@ -124,4 +151,18 @@ public class AdminController {
                 .result(adminService.getPayments())
                 .build();
     }
+
+    @PutMapping("/disable/{email}")
+    public APIResponse<UserResponse> disableUser(@PathVariable String email){
+        return APIResponse.<UserResponse>builder()
+                .result(adminService.disableUser(email))
+                .build();
+    }
+
+//    Should not delete user.
+//    @DeleteMapping("deleteUser/{email}")
+//    String deleteUser(@PathVariable String email){
+//        adminService.deleteUser(email);
+//        return "Deleted user.";
+//    }
 }

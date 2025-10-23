@@ -36,6 +36,8 @@ public class BookingServiceImpl implements BookingService {
     FlightRepository flightRepository;
     BookingMapper bookingMapper;
     PaymentService paymentService;
+    PaymentServiceImpl paymentServiceImpl;
+
 
     @Override
     public BookingResponse createBooking(
@@ -117,9 +119,34 @@ public class BookingServiceImpl implements BookingService {
         return booking;
     }
 
+
     @Override
-    public Booking cancelBooking(String bookingCode, CancelRequest request) {
-        return null;
+    public BookingResponse cancelBooking(String bookingCode, CancelRequest request) {
+        Booking booking = bookingRepository.findByBookingCode(bookingCode)
+                .orElseThrow(()-> new AppException(ErrorCode.BOOKING_NOT_FOUND));
+
+        booking.setStatus(BookingStatus.CANCELLED);
+
+        // Handle refund if payment was already completed
+        if (booking.getPaymentStatus() == PaymentStatus.PAID) {
+            // Find the most recent payment for this booking
+            Payment latestPayment = booking.getPayments().stream()
+                    .sorted((a, b) -> b.getPaidAt() != null ? b.getPaidAt().compareTo(a.getPaidAt()) : -1)
+                    .findFirst()
+                    .orElseThrow(() -> new AppException(ErrorCode.PAYMENT_NOT_FOUND));
+
+            log.info("Refunding payment: {}", latestPayment.getTransactionRef());
+            paymentServiceImpl.refunded(latestPayment.getTransactionRef());
+        }
+
+//        if(booking.getPaymentStatus() == PaymentStatus.PAID){
+//            Payment payment = booking.getPayments();
+//            payment = paymentService.refunded(payment.getTransactionRef());
+//            paymentRepository.save(payment);
+//        }
+
+//        return booking;
+        return bookingMapper.toBookingResponse(booking);
     }
 
     @Override

@@ -16,7 +16,7 @@ public interface BookingService {
     Booking confirmBookingPayment(
             String bookingCode, PaymentConfirmation confirmation); // handles payment callback, issues tickets
 
-    Booking cancelBooking(String bookingCode, CancelRequest request); // handles refunds, seat restock
+    BookingResponse cancelBooking(String bookingCode, CancelRequest request); // handles refunds, seat restock
 
     Optional<Booking> getBookingByCode(String bookingCode);
 }
