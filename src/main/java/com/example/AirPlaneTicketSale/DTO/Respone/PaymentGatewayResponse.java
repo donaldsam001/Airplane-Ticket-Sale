@@ -1,10 +1,7 @@
 package com.example.AirPlaneTicketSale.DTO.Respone;
 
-import java.math.BigDecimal;
-
-import com.example.AirPlaneTicketSale.Entity.PaymentMethod;
-import com.example.AirPlaneTicketSale.Entity.PaymentStatus;
-import jakarta.persistence.*;
+import com.example.AirPlaneTicketSale.DTO.Enums.PaymentMethod;
+import com.example.AirPlaneTicketSale.DTO.Enums.PaymentStatus;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 

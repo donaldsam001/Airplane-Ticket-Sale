@@ -1,9 +1,6 @@
 package com.example.AirPlaneTicketSale.DTO.Request;
 
-import com.example.AirPlaneTicketSale.Entity.PassengerType;
-import jakarta.persistence.Column;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
+import com.example.AirPlaneTicketSale.DTO.Enums.PassengerType;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 

@@ -48,7 +48,7 @@ public class UserServiceImpl implements UserService {
         User user = userMapper.toUser(request);
         user.setPasswordHash(passwordEncoder.encode(request.getPasswordHash()));
         user.setIsActive(true);
-        user.setRoles(Collections.singleton("CUSTOMER"));
+//        user.setRoles(Collections.singleton("CUSTOMER"));
         user.setRegisteredAt(LocalDateTime.now());
         user.setIsActive(true);
         return userMapper.toUserResponse(userRepository.save(user));

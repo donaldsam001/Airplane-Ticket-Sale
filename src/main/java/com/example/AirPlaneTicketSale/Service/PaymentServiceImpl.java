@@ -3,6 +3,10 @@ package com.example.AirPlaneTicketSale.Service;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+import com.example.AirPlaneTicketSale.DTO.Enums.BookingStatus;
+import com.example.AirPlaneTicketSale.DTO.Enums.PaymentMethod;
+import com.example.AirPlaneTicketSale.DTO.Enums.PaymentStatus;
+import com.example.AirPlaneTicketSale.DTO.Enums.TicketStatus;
 import com.example.AirPlaneTicketSale.DTO.Request.PaymentRequest;
 import com.example.AirPlaneTicketSale.DTO.Respone.PaymentGatewayResponse;
 import com.example.AirPlaneTicketSale.Entity.*;

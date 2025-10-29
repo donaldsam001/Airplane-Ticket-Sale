@@ -2,7 +2,7 @@ package com.example.AirPlaneTicketSale.DTO.Request;
 
 import java.time.LocalDate;
 
-import com.example.AirPlaneTicketSale.Entity.PassengerType;
+import com.example.AirPlaneTicketSale.DTO.Enums.PassengerType;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 

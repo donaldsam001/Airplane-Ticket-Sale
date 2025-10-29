@@ -1,4 +1,4 @@
-package com.example.AirPlaneTicketSale.Entity;
+package com.example.AirPlaneTicketSale.DTO.Enums;
 
 public enum PaymentMethod {
     CREDIT_CARD,

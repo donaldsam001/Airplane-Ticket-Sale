@@ -26,32 +26,33 @@ import lombok.experimental.FieldDefaults;
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
 
     // username/email used for login
     @Column(nullable = false, unique = true)
-    private String email;
+    String email;
 
     @Column(nullable = false)
-    private String passwordHash; // store hashed password
+    String passwordHash; // store hashed password
 
-    private String firstName;
-    private String lastName;
-    private String phone;
+    String firstName;
+    String lastName;
+    String phone;
 
     //     roles: ADMIN, CUSTOMER
-    @ElementCollection(fetch = FetchType.EAGER)
-    @CollectionTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"))
-    @Column(name = "role")
-    private Set<String> roles = new HashSet<>();
+//    @ElementCollection(fetch = FetchType.EAGER)
+//    @CollectionTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"))
+//    @Column(name = "role")
+    @ManyToMany
+    Set<Role> roles;
 
-    private LocalDateTime registeredAt;
+    LocalDateTime registeredAt;
 
-    private Boolean isActive = true;
+    Boolean isActive = true;
 
     @OneToMany(mappedBy = "bookedBy")
     @JsonManagedReference("user-bookings") // parent → list of bookings
-    private List<Booking> bookings = new ArrayList<>();
+    List<Booking> bookings = new ArrayList<>();
 
     // constructors/getters/setters...
 }
