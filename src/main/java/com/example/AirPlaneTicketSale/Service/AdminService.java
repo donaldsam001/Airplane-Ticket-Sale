@@ -121,6 +121,7 @@ public class AdminService {
         }
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     public AirlineResponse createAirline(CreateAirlineRequest request) {
         log.info("Create airline.");
         if(airlineRepository.findByCode(request.getCode()).isPresent()){
@@ -169,6 +170,8 @@ public class AdminService {
         return airportMapper.toAirportResponse( airportRepository.save(airport));
     }
 
+    //     @PreAuthorize("hasRole('ADMIN') or hasRole('MANAGER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     public FlightResponse updateFlight (String code, UpdateFlightRequest request){
         Flight flight = flightRepository.findByFlightNumber(code)
                 .orElseThrow(()-> new AppException(ErrorCode.FLIGHT_NOT_FOUND));
