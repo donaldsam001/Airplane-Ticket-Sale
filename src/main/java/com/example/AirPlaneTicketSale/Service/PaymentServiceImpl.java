@@ -69,8 +69,6 @@ public class PaymentServiceImpl implements PaymentService {
             return payment; // Idempotent: do not reprocess
         }
 
-        //        if (response.isSuccess()) {
-
         payment.setPaymentMethod(response.getPaymentMethod());
         payment.setStatus(response.getStatus());
         payment.setPaidAt(LocalDateTime.now());

@@ -94,7 +94,7 @@ public class UserController {
     @PutMapping("/booking/{code}")
     APIResponse<BookingResponse> updateBooking(@PathVariable String code, @RequestBody UpdateBookingRequest request) {
         APIResponse<BookingResponse> apiResponse = new APIResponse<>();
-        apiResponse.setResult(userService.updateBooking(code, request));
+        apiResponse.setResult(bookingService.updateBooking(code, request));
         return apiResponse;
     }
 

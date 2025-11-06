@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import com.example.AirPlaneTicketSale.DTO.Request.CreateFlightRequest;
+import com.example.AirPlaneTicketSale.DTO.Request.SearchFlightRequest;
 import com.example.AirPlaneTicketSale.DTO.Respone.FlightResponse;
 import com.example.AirPlaneTicketSale.Entity.Aircraft;
 import com.example.AirPlaneTicketSale.Entity.Airline;
@@ -34,9 +35,31 @@ public class FlightServiceImpl implements FlightService {
     AircraftRepository aircraftRepository1;
 
     @Override
-    public List<Flight> searchFlights(String fromCode, String toCode, LocalDateTime from, LocalDateTime to) {
-        return null;
+    public List<FlightResponse> searchFlights(SearchFlightRequest request) {
+        if (request.getFromAirportCode() == null || request.getToAirportCode() == null) {
+            throw new AppException(ErrorCode.UNCATEGORIZED_EXCEPTION);
+        }
+
+        LocalDateTime start = request.getDepartFrom() != null
+                ? request.getDepartFrom()
+                : LocalDateTime.now();
+
+        LocalDateTime end = request.getDepartTo() != null
+                ? request.getDepartTo()
+                : start.plusDays(1);   // default: 24h range
+
+        List<Flight> flights = flightRepository.searchFlights(
+                request.getFromAirportCode(),
+                request.getToAirportCode(),
+                start,
+                end
+        );
+
+        return flights.stream()
+                .map(flightMapper::toFlightResponse)
+                .toList();
     }
+
 
     @Override
     public FlightResponse createFlight(String airlineCode, String aircraftCode,String departurePort, String destinationPort, CreateFlightRequest request) {

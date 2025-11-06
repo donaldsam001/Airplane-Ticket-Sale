@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.HashSet;
 
 import com.example.AirPlaneTicketSale.Constant.PredefinedRole;
+import com.example.AirPlaneTicketSale.DTO.Request.PassengerRequest;
 import com.example.AirPlaneTicketSale.DTO.Request.UpdateBookingRequest;
 import com.example.AirPlaneTicketSale.DTO.Request.UserRegistrationRequest;
 import com.example.AirPlaneTicketSale.DTO.Request.UserUpdateRequest;
@@ -26,7 +27,11 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PostAuthorize;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -51,6 +56,12 @@ public class UserServiceImpl implements UserService {
         }
 
         User user = userMapper.toUser(request);
+
+        String email = request.getEmail();
+        String username = email.substring(0, email.indexOf('@'));
+        user.setUsername(username);
+
+
         user.setPasswordHash(passwordEncoder.encode(request.getPasswordHash()));
         user.setIsActive(true);
 //        user.setRoles(Collections.singleton("CUSTOMER"));
@@ -72,36 +83,32 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
     }
 
-    @PostAuthorize("returnObject.username == authentication.name")
+    @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
     public UserResponse updateUser(String email, UserUpdateRequest request) {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
-        userMapper.updateUser(user, request);
+        var authentication = SecurityContextHolder.getContext();
+        String emailFromToken = authentication.getAuthentication().getName();
+        log.info("email: {}",emailFromToken);
 
-        return userMapper.toUserResponse(userRepository.save(user));
+        // Load current user from DB to check role
+        User currentUser = userRepository.findByEmail(emailFromToken)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
-    }
+        boolean isAdmin = currentUser.getRoles() != null &&
+                currentUser.getRoles().stream()
+                        .map(Role::getName)
+                        .anyMatch(n -> "ADMIN".equals(n) || "ROLE_ADMIN".equals(n));
 
-    @PostAuthorize("returnObject.username == authentication.name")
-    public BookingResponse updateBooking(String code, UpdateBookingRequest request) {
-        Booking booking = bookingRepository.findByBookingCode(code)
-                .orElseThrow(() -> new AppException(ErrorCode.BOOKING_NOT_FOUND));
-
-        bookingMapper.updateBooking(booking, request);
-
-        // ✅ ensure passengers know their booking
-        if (booking.getPassengers() != null) {
-            for (Passenger passenger : booking.getPassengers()) {
-                passenger.setBooking(booking);
-            }
+        if (!user.getEmail().equals(emailFromToken) && !isAdmin) {
+            log.info("email not valid.");
+            throw new AccessDeniedException("Cannot update other user info");
         }
 
-        booking.setStatus(request.getStatus());
-        return bookingMapper.toBookingResponse(bookingRepository.save(booking));
+        userMapper.updateUser(user, request);
+        user.setPasswordHash(passwordEncoder.encode(request.getPasswordHash()));
+
+        return userMapper.toUserResponse(userRepository.save(user));
     }
-
-    
-
-
 }

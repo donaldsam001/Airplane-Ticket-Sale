@@ -57,8 +57,8 @@ public class Booking {
     @Column(precision = 12, scale = 2, nullable = false)
     private BigDecimal totalPrice;
 
-    @OneToMany(mappedBy = "booking", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonManagedReference("bookings-passengers") // parent → list of passengers
+    @OneToMany(mappedBy = "booking", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Passenger> passengers = new ArrayList<>();
     //
     @OneToMany(mappedBy = "booking", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -71,4 +71,13 @@ public class Booking {
     private String notes;
 
     // constructors/getters/setters...
+    public void addPassenger(Passenger p) {
+        passengers.add(p);
+        p.setBooking(this);
+    }
+
+    public void removePassenger(Passenger p) {
+        passengers.remove(p);
+        p.setBooking(null);
+    }
 }

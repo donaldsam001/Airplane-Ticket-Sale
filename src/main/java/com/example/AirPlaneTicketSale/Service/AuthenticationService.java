@@ -146,7 +146,7 @@ public class AuthenticationService {
         JWSHeader jwsHeader = new JWSHeader(JWSAlgorithm.HS512);
 
         JWTClaimsSet jwtClaimsSet = new JWTClaimsSet.Builder()
-                .subject(user.getFirstName())
+                .subject(user.getEmail())
                 .issuer("donaldsam.com")
                 .issueTime(new Date())
                 .expirationTime(new Date(

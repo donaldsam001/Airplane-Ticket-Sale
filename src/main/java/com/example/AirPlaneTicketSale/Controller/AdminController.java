@@ -1,5 +1,6 @@
 package com.example.AirPlaneTicketSale.Controller;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import com.example.AirPlaneTicketSale.DTO.Request.*;
@@ -117,10 +118,18 @@ public class AdminController {
     }
 
     // GET LIST AIRCRAFT(FULL AIRPORT)
+    @PostMapping("/flights/search")
+    APIResponse<List<FlightResponse>> getFlights(@Valid @RequestBody SearchFlightRequest request) {
+        return APIResponse.<List<FlightResponse>>builder()
+                .result(flightService.searchFlights(request))
+                .build();
+    }
+
+    // GET LIST AIRCRAFT(FULL AIRPORT)
     @GetMapping("/flights")
-    APIResponse<List<Flight>> getFlights() {
+    APIResponse<List<Flight>> getAllFlights() {
         return APIResponse.<List<Flight>>builder()
-                .result(adminService.getFlights())
+                .result(adminService.getAllFlights())
                 .build();
     }
 

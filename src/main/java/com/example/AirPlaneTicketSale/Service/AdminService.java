@@ -1,5 +1,6 @@
 package com.example.AirPlaneTicketSale.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import com.example.AirPlaneTicketSale.DTO.Request.*;
@@ -51,30 +52,37 @@ public class AdminService {
         return userRepository.findAll();
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     public List<Airport> getAirports() {
         return airportRepository.findAll();
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     public List<Airline> getAirlines() {
         return airlineRepository.findAll();
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     public List<Aircraft> getAircrafts() {
         return aircraftRepository.findAll();
     }
 
-    public List<Flight> getFlights() {
+    @PreAuthorize("hasRole('ADMIN')")
+    public List<Flight> getAllFlights() {
         return flightRepository.findAll();
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     public List<Booking> getBookings() {
         return bookingRepository.findAll();
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     public List<Payment> getPayments() {
         return paymentRepository.findAll();
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     public List<Booking> getBookings(String airlineCode, String aircraftCode, String airportCode, String flightNumber) {
         log.info("Fetching bookings with airlineCode={}, aircraftCode={}, airportCode={}, flightNumber={}",
                 airlineCode, aircraftCode, airportCode, flightNumber);
@@ -90,6 +98,7 @@ public class AdminService {
     }
 
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public AircraftResponse createAircraft(String airlineCode, CreateAircraftRequest request) {
         log.info("Create aircraft.");
 
@@ -133,6 +142,7 @@ public class AdminService {
         return airlineMapper.toAirlineResponse(airlineRepository.save(airline));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     public AirportResponse createAirport(CreateAirportRequest request) {
         log.info("Create airport.");
         if(airportRepository.findByCode(request.getCode()).isPresent()){
@@ -143,6 +153,7 @@ public class AdminService {
         return airportMapper.toAirportResponse(airportRepository.save(airport));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     public AirlineResponse updateAirline(String code, UpdateAirlineRequest request){
         Airline airline = airlineRepository.findByCode(code)
                 .orElseThrow(()-> new AppException(ErrorCode.AIRLINE_NOT_FOUND));
@@ -152,6 +163,7 @@ public class AdminService {
         return airlineMapper.toAirlineResponse( airlineRepository.save(airline));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     public AircraftResponse updateAircraft(String registrationNumber, UpdateAircraftRequest request){
         Aircraft aircraft = aircraftRepository.findByRegistrationNumber(registrationNumber)
                 .orElseThrow(()-> new AppException(ErrorCode.AIRCRAFT_NOT_FOUND));
@@ -161,6 +173,7 @@ public class AdminService {
         return aircraftMapper.toAircraftResponse( aircraftRepository.save(aircraft));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     public AirportResponse updateAirport (String code, UpdateAirportRequest request){
         Airport airport = airportRepository.findByCode(code)
                 .orElseThrow(()-> new AppException(ErrorCode.AIRPORT_NOT_FOUND));
@@ -181,6 +194,7 @@ public class AdminService {
         return flightMapper.toFlightResponse( flightRepository.save(flight));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     public UserResponse disableUser(String email) {
         log.info("Disabling user with email: {}", email);
 
@@ -199,12 +213,4 @@ public class AdminService {
 
         return userMapper.toUserResponse(savedUser);
     }
-
-//    Should not do like this.
-//    public void deleteUser(String email){
-//        User user = userRepository.findByEmail(email)
-//                .orElseThrow(()-> new AppException(ErrorCode.USER_NOT_EXISTED));
-//
-//        userRepository.delete(user);
-//    }
 }
