@@ -3,6 +3,7 @@ package com.example.AirPlaneTicketSale.Entity;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+import com.example.AirPlaneTicketSale.DTO.Enums.SeatType;
 import com.example.AirPlaneTicketSale.DTO.Enums.TicketStatus;
 import jakarta.persistence.*;
 import jakarta.persistence.Entity;
@@ -34,6 +35,9 @@ public class Ticket {
     @ManyToOne(optional = false)
     @JoinColumn(name = "flight_id")
     Flight flight;
+
+    @Enumerated(EnumType.STRING)
+    SeatType seatType;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "passenger_id")

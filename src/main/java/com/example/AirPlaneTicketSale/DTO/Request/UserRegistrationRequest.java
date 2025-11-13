@@ -2,6 +2,7 @@ package com.example.AirPlaneTicketSale.DTO.Request;
 
 import com.example.AirPlaneTicketSale.Validator.PasswordConstraint;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
@@ -22,6 +23,7 @@ public class UserRegistrationRequest {
     @Pattern(regexp = "^[A-Za-z]+$", message = "Last name must contain only letters")
     String lastName;
 
+    @Size(min= 9, max = 11, message = "INVALID_PHONE")
     String phone;
     //    Set<String> roles;
     //    LocalDateTime registeredAt;

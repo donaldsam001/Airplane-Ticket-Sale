@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import com.example.AirPlaneTicketSale.DTO.Enums.FlightStatus;
 import com.example.AirPlaneTicketSale.Entity.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
@@ -23,11 +24,11 @@ public class FlightResponse {
     Airline airline;
     Aircraft aircraft;
     // standard base price for an adult in the default class; use pricing rules in services for class/discounts
-    BigDecimal basePrice;
-    // total seats (from aircraft ideally) and available seats
+//    BigDecimal basePrice;
     Integer totalSeats;
     Integer availableSeats;
     String fareRules; // could store JSON describing fare classes
     List<Booking> bookings;
     List<Ticket> tickets;
+    FlightStatus flightStatus;
 }

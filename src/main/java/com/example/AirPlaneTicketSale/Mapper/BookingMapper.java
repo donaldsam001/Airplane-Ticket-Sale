@@ -20,6 +20,7 @@ public interface BookingMapper {
     // ✅ Map a list of PassengerRequest to Passenger
     List<Passenger> toPassengers(List<PassengerRequest> requests);
 
+    @Mapping(target = "seatType", source = "seatType")
     @Mapping(target = "passengers", source = "passengers")
     Booking toBooking(CreateBookingRequest request);
 

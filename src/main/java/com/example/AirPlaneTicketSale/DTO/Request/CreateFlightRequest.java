@@ -3,6 +3,7 @@ package com.example.AirPlaneTicketSale.DTO.Request;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+import com.example.AirPlaneTicketSale.DTO.Enums.FlightStatus;
 import com.example.AirPlaneTicketSale.Entity.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
@@ -17,10 +18,10 @@ public class CreateFlightRequest {
     LocalDateTime departureTime;
     LocalDateTime arrivalTime;
 
-
     BigDecimal basePrice;
     Integer availableSeats;
     String fareRules; // could store JSON describing fare classes
+    FlightStatus flightStatus;
 
     //    Airport departureAirport;
 //    Airport destinationAirport;

@@ -1,18 +1,13 @@
 package com.example.AirPlaneTicketSale.Service;
 
 import java.time.LocalDateTime;
-import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 
 import com.example.AirPlaneTicketSale.Constant.PredefinedRole;
-import com.example.AirPlaneTicketSale.DTO.Request.PassengerRequest;
-import com.example.AirPlaneTicketSale.DTO.Request.UpdateBookingRequest;
 import com.example.AirPlaneTicketSale.DTO.Request.UserRegistrationRequest;
 import com.example.AirPlaneTicketSale.DTO.Request.UserUpdateRequest;
-import com.example.AirPlaneTicketSale.DTO.Respone.BookingResponse;
 import com.example.AirPlaneTicketSale.DTO.Respone.UserResponse;
-import com.example.AirPlaneTicketSale.Entity.Booking;
-import com.example.AirPlaneTicketSale.Entity.Passenger;
 import com.example.AirPlaneTicketSale.Entity.Role;
 import com.example.AirPlaneTicketSale.Entity.User;
 import com.example.AirPlaneTicketSale.Exception.AppException;
@@ -30,7 +25,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PostAuthorize;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -61,13 +55,12 @@ public class UserServiceImpl implements UserService {
         String username = email.substring(0, email.indexOf('@'));
         user.setUsername(username);
 
-
         user.setPasswordHash(passwordEncoder.encode(request.getPasswordHash()));
         user.setIsActive(true);
 //        user.setRoles(Collections.singleton("CUSTOMER"));
 
         HashSet<Role> roles = new HashSet<>();
-        roleRepository.findById(PredefinedRole.USER_ROLE).ifPresent(roles::add);
+        roleRepository.findById(PredefinedRole.CUSTOMER_ROLE).ifPresent(roles::add);
 
         user.setRoles(roles);
 
@@ -77,13 +70,13 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    @PostAuthorize("hasRole('USER')")
+    @PostAuthorize("hasAuthority('USER_MANAGE')")
     public User findByEmail(String email) {
         return userRepository.findByEmail(email)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
     }
 
-    @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
+    @PreAuthorize("hasRole('CUSTOMER') or hasRole('ADMIN')")
     public UserResponse updateUser(String email, UserUpdateRequest request) {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
@@ -110,5 +103,30 @@ public class UserServiceImpl implements UserService {
         user.setPasswordHash(passwordEncoder.encode(request.getPasswordHash()));
 
         return userMapper.toUserResponse(userRepository.save(user));
+    }
+
+    @PreAuthorize("hasAuthority('USER_MANAGE')")
+    public List<User> getUsers() {
+        return userRepository.findAll();
+    }
+
+    @PreAuthorize("hasAuthority('USER_MANAGE')")
+    public UserResponse disableUser(String email) {
+        log.info("Disabling user with email: {}", email);
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+
+        if (!user.getIsActive()) {
+            log.warn("User with email {} is already disabled", email);
+            throw new AppException(ErrorCode.USER_ALREADY_DISABLED);
+        }
+
+        user.setIsActive(false);
+        User savedUser = userRepository.save(user);
+
+        log.info("User with email {} has been disabled successfully", email);
+
+        return userMapper.toUserResponse(savedUser);
     }
 }

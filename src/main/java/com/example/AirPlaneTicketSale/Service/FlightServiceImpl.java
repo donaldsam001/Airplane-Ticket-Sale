@@ -6,6 +6,7 @@ import java.util.List;
 
 import com.example.AirPlaneTicketSale.DTO.Request.CreateFlightRequest;
 import com.example.AirPlaneTicketSale.DTO.Request.SearchFlightRequest;
+import com.example.AirPlaneTicketSale.DTO.Request.UpdateFlightRequest;
 import com.example.AirPlaneTicketSale.DTO.Respone.FlightResponse;
 import com.example.AirPlaneTicketSale.Entity.Aircraft;
 import com.example.AirPlaneTicketSale.Entity.Airline;
@@ -19,6 +20,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
@@ -28,13 +30,13 @@ import org.springframework.stereotype.Service;
 public class FlightServiceImpl implements FlightService {
     FlightMapper flightMapper;
     FlightRepository flightRepository;
-
     AirlineRepository airlineRepository;
     AirportRepository airportRepository1;
     AirportRepository airportRepository2;
     AircraftRepository aircraftRepository1;
 
     @Override
+    @PreAuthorize("hasAuthority('FLIGHT_VIEW')")
     public List<FlightResponse> searchFlights(SearchFlightRequest request) {
         if (request.getFromAirportCode() == null || request.getToAirportCode() == null) {
             throw new AppException(ErrorCode.UNCATEGORIZED_EXCEPTION);
@@ -60,8 +62,8 @@ public class FlightServiceImpl implements FlightService {
                 .toList();
     }
 
-
     @Override
+    @PreAuthorize("hasAuthority('FLIGHT_EDIT')")
     public FlightResponse createFlight(String airlineCode, String aircraftCode,String departurePort, String destinationPort, CreateFlightRequest request) {
         log.info("Create flight.");
         Airport departure = airportRepository1
@@ -93,7 +95,6 @@ public class FlightServiceImpl implements FlightService {
             throw new AppException(ErrorCode.FLIGHT_EXISTED);
         }
 
-
         Flight flight = flightMapper.toFlight(request);
         flight.setDepartureAirport(departure);
         flight.setDestinationAirport(destination);
@@ -105,8 +106,19 @@ public class FlightServiceImpl implements FlightService {
     }
 
     @Override
-    public Flight updateFlight(Long id, Flight flight) {
-        return null;
+    @PreAuthorize("hasAuthority('FLIGHT_EDIT')")
+    public FlightResponse updateFlight (String code, UpdateFlightRequest request){
+        Flight flight = flightRepository.findByFlightNumber(code)
+                .orElseThrow(()-> new AppException(ErrorCode.FLIGHT_NOT_FOUND));
+
+        flightMapper.updateFlight(flight, request);
+
+        return flightMapper.toFlightResponse( flightRepository.save(flight));
+    }
+
+    @PreAuthorize("hasAuthority('FLIGHT_VIEW')")
+    public List<Flight> getAllFlights() {
+        return flightRepository.findAll();
     }
 
     @Override

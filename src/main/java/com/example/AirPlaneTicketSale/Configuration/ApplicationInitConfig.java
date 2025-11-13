@@ -11,6 +11,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import com.example.AirPlaneTicketSale.Constant.PredefinedRole;
+import com.example.AirPlaneTicketSale.DTO.Enums.FlightStatus;
 import com.example.AirPlaneTicketSale.Entity.*;
 import com.example.AirPlaneTicketSale.Repository.*;
 import lombok.AccessLevel;
@@ -47,8 +48,8 @@ public class ApplicationInitConfig {
         return args -> {
             if (userRepository.findByEmail(email).isEmpty()) {
                 roleRepository.save(Role.builder()
-                        .name(PredefinedRole.USER_ROLE)
-                        .description("User role")
+                        .name(PredefinedRole.CUSTOMER_ROLE)
+                        .description("Customer role")
                         .build());
 
                 Role adminRole = roleRepository.save(Role.builder()
@@ -234,7 +235,8 @@ public class ApplicationInitConfig {
                                     .flightNumber("VN10011")
                                     .departureTime(LocalDateTime.parse("2025-11-01T08:30:00"))
                                     .arrivalTime(LocalDateTime.parse("2025-11-01T14:50:00"))
-                                    .basePrice(BigDecimal.valueOf(220.00))
+//                                    .basePrice(BigDecimal.valueOf(220.00))
+                                    .flightStatus(FlightStatus.DEPARTED)
                                     .availableSeats(123)
                                     .fareRules("{\"economy\":{\"price\":180.00},\"business\":{\"price\":450.00},\"first\":{\"price\":950.00}}")
                                     .departureAirport(tsn)

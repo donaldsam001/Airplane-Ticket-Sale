@@ -2,6 +2,7 @@ package com.example.AirPlaneTicketSale.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import com.example.AirPlaneTicketSale.DTO.Enums.BookingStatus;
 import com.example.AirPlaneTicketSale.DTO.Enums.PaymentMethod;
@@ -17,6 +18,10 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -28,6 +33,7 @@ public class PaymentServiceImpl implements PaymentService {
     PaymentRepository paymentRepository;
     TicketRepository ticketRepository;
     FlightRepository flightRepository;
+    UserRepository userRepository;
 
     @Override
     public Payment initiatePayment(Long bookingId, PaymentRequest request) {
@@ -49,6 +55,7 @@ public class PaymentServiceImpl implements PaymentService {
                 .booking(booking)
                 .transactionRef(request.getTransactionRef())
                 .amount(booking.getTotalPrice())
+//                .amount(totalAmount)
                 .paymentMethod(request.getPaymentMethod())
                 .status(PaymentStatus.PENDING)
                 .gatewayResponse(request.getGatewayResponse())
@@ -59,6 +66,7 @@ public class PaymentServiceImpl implements PaymentService {
 
 
     @Override
+    @PreAuthorize("hasAuthority('PAYMENT_PROCESS')")
     public Payment handlePaymentCallback(String transactionRef, PaymentGatewayResponse response) {
         Payment payment = paymentRepository
                 .findByTransactionRef(transactionRef)
@@ -96,6 +104,7 @@ public class PaymentServiceImpl implements PaymentService {
                     .ticketNumber(ticketNumber)
                     .booking(booking)
                     .flight(flight)
+                    .seatType(booking.getSeatType())
                     .passenger(passenger)
                     .seatNumber(seatNumber)
                     .price(payment.getAmount().divide(BigDecimal.valueOf(usedSeats))) // equally divided per passenger
@@ -110,10 +119,39 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('PAYMENT_PROCESS')")
     public Payment refunded(String transactionRef){
         Payment payment = paymentRepository
                 .findByTransactionRef(transactionRef)
                 .orElseThrow(() -> new AppException(ErrorCode.PAYMENT_NOT_FOUND));
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String emailFromToken = authentication.getName();
+        log.info("Authenticated email: {}", emailFromToken);
+
+        // Load current user from DB to check role
+        User currentUser = userRepository.findByEmail(emailFromToken)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+
+        // Check if user has elevated roles
+        boolean isAdminOrStaff = currentUser.getRoles() != null &&
+                currentUser.getRoles().stream()
+                        .map(Role::getName)
+                        .anyMatch(role ->
+                                "ADMIN".equals(role) ||
+                                        "MANAGER".equals(role) ||
+                                        "SALE_AGENT".equals(role));
+        Booking booking = payment.getBooking();
+
+        // Only allow USER to modify their own booking
+        boolean ownsBooking = currentUser.getBookings() != null &&
+                currentUser.getBookings().stream()
+                        .anyMatch(b -> b.getId().equals(booking.getId()));
+
+        if (!isAdminOrStaff && !ownsBooking) {
+            log.warn("Access denied: {} tried to refund payment has transactionRef {}", emailFromToken, transactionRef);
+            throw new AccessDeniedException("You do not have permission to cancel this booking");
+        }
 
         payment.setStatus(PaymentStatus.REFUNDED);
         payment.setPaidAt(LocalDateTime.now());
@@ -121,7 +159,7 @@ public class PaymentServiceImpl implements PaymentService {
         paymentRepository.save(payment);
 
         // Update booking and issue tickets
-        Booking booking = payment.getBooking();
+//        booking = payment.getBooking();
         booking.setPaymentStatus(payment.getStatus());
         bookingRepository.save(booking);
 
@@ -140,6 +178,39 @@ public class PaymentServiceImpl implements PaymentService {
         });
 
         return payment;
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    public List<Payment> getPayments() {
+        return paymentRepository.findAll();
+    }
+
+    @PreAuthorize("hasRole('CUSTOMER')")
+    public List<Payment> getMyPayments() {
+        log.info("Getting my payments...");
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String emailFromToken = authentication.getName();
+        log.info("Authenticated email: {}", emailFromToken);
+
+        // Find current user
+        User currentUser = userRepository.findByEmail(emailFromToken)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+
+        // Find bookings made by this user
+        List<Booking> bookings = bookingRepository.findByBookedBy(currentUser);
+        if (bookings.isEmpty()) {
+            throw new AppException(ErrorCode.BOOKING_NOT_FOUND);
+        }
+
+        // Find payments linked to those bookings
+        List<Payment> payments = paymentRepository.findByBookingIn(bookings);
+        if (payments.isEmpty()) {
+            throw new AppException(ErrorCode.PAYMENT_NOT_FOUND);
+        }
+
+        log.info("Found {} payments for user {}", payments.size(), currentUser.getEmail());
+        return payments;
     }
 
     private String generateTicketNumber() {

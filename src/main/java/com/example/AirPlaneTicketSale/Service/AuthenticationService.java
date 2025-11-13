@@ -37,9 +37,7 @@ import com.example.AirPlaneTicketSale.Repository.UserRepository;
 @Slf4j
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class AuthenticationService {
-
     UserRepository userRepository;
-
     InvalidatedTokenRepository invalidatedTokenRepository;
 
     @NonFinal
@@ -70,38 +68,6 @@ public class AuthenticationService {
 
         return AuthenticationResponse.builder().token(token).authenticated(true).build();
     }
-
-//    public AuthenticationResponse refreshToken(RefreshRequest request) throws ParseException, JOSEException {
-//        var signedJWT = verifyToken(request.getToken(), true);
-//        String jit = signedJWT.getJWTClaimsSet().getJWTID();
-//        Date expiryTime = signedJWT.getJWTClaimsSet().getExpirationTime();
-//
-//        InValidatedToken inValidatedToken =
-//                InValidatedToken.builder().id(jit).expiryTime(expiryTime).build();
-//
-//        invalidatedTokenRepository.save(inValidatedToken);
-//
-//        var username = signedJWT.getJWTClaimsSet().getSubject();
-//        var user =
-//                userRepository.findByUsername(username).orElseThrow(() -> new AppException(ErrorCode.UNAUTHENTICATED));
-//
-//        var token = generateToken(user);
-//
-//        return AuthenticationResponse.builder().token(token).authenticated(true).build();
-//    }
-
-//    public void logout(LogoutRequest request) throws ParseException, JOSEException {
-//        var signToken = verifyToken(request.getToken(), false);
-//        try {
-//            String jit = signToken.getJWTClaimsSet().getJWTID();
-//            Date expiryTime = signToken.getJWTClaimsSet().getExpirationTime();
-//            InValidatedToken inValidatedToken =
-//                    InValidatedToken.builder().id(jit).expiryTime(expiryTime).build();
-//            invalidatedTokenRepository.save((inValidatedToken));
-//        } catch (AppException e) {
-//            log.info("Error ", e);
-//        }
-//    }
 
     public IntrospectResponse introspect(IntrospectRequest request) throws JOSEException, ParseException {
         boolean isValid = true;

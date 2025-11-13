@@ -3,6 +3,7 @@ package com.example.AirPlaneTicketSale.Service;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -37,9 +38,7 @@ import org.springframework.stereotype.Service;
 public class BookingServiceImpl implements BookingService {
     UserRepository userRepository;
     BookingRepository bookingRepository;
-    BookingRepository bookingRepository1;
     PaymentRepository paymentRepository;
-    TicketRepository ticketRepository;
     FlightRepository flightRepository;
     BookingMapper bookingMapper;
     PaymentService paymentService;
@@ -47,7 +46,7 @@ public class BookingServiceImpl implements BookingService {
 
 
     @Override
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'MANAGER', 'SALE_AGENT')")
+    @PreAuthorize("hasAuthority('BOOKING_CREATE')")
     public BookingResponse createBooking(String flightNumber, CreateBookingRequest request) {
 
         log.info("Booking...");
@@ -72,13 +71,10 @@ public class BookingServiceImpl implements BookingService {
         booking.setPaymentStatus(PaymentStatus.PENDING);
         booking.getPassengers().forEach(p -> p.setBooking(booking));
 
-        // ✅ Calculate total price
-        int passengerCount = booking.getPassengers().size();
-        BigDecimal totalPrice = flight.getBasePrice()
-                .multiply(BigDecimal.valueOf(passengerCount));
-        if (totalPrice == null || totalPrice.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new AppException(ErrorCode.INVALID_PRICE);
-        }
+        BigDecimal basePrice = booking.getSeatType().getBasePrice();
+
+        // Optional: multiply by passenger count
+        BigDecimal totalPrice = basePrice.multiply(BigDecimal.valueOf(booking.getPassengers().size()));
 
         booking.setTotalPrice(totalPrice);
         bookingRepository.save(booking);
@@ -104,10 +100,6 @@ public class BookingServiceImpl implements BookingService {
     public Booking confirmBookingPayment(String bookingCode, PaymentConfirmation confirmation) {
         log.info("Confirming payment for booking {}", bookingCode);
 
-        Booking booking = bookingRepository1
-                .findByBookingCode(bookingCode)
-                .orElseThrow(() -> new AppException(ErrorCode.BOOKING_NOT_FOUND));
-
         Payment payment = paymentRepository
                 .findByTransactionRef(confirmation.getTransactionRef())
                 .orElseThrow(()->new AppException(ErrorCode.PAYMENT_NOT_FOUND));
@@ -119,16 +111,14 @@ public class BookingServiceImpl implements BookingService {
                 confirmation.getGatewayResponse()));
 
         // 🔄 Refresh booking after payment update
-        booking = bookingRepository
+        return bookingRepository
                 .findByBookingCode(bookingCode)
                 .orElseThrow(() -> new AppException(ErrorCode.BOOKING_NOT_FOUND));
-
-        return booking;
     }
 
 
     @Override
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'MANAGER', 'SALE_AGENT')")
+    @PreAuthorize("hasAuthority('BOOKING_EDIT')")
     public BookingResponse cancelBooking(String bookingCode, CancelRequest request) {
         Booking booking = bookingRepository.findByBookingCode(bookingCode)
                 .orElseThrow(()-> new AppException(ErrorCode.BOOKING_NOT_FOUND));
@@ -160,7 +150,6 @@ public class BookingServiceImpl implements BookingService {
             throw new AccessDeniedException("You do not have permission to cancel this booking");
         }
 
-
         booking.setStatus(BookingStatus.CANCELLED);
 
         // Handle refund if payment was already completed
@@ -175,22 +164,59 @@ public class BookingServiceImpl implements BookingService {
             paymentServiceImpl.refunded(latestPayment.getTransactionRef());
         }
 
-//        if(booking.getPaymentStatus() == PaymentStatus.PAID){
-//            Payment payment = booking.getPayments();
-//            payment = paymentService.refunded(payment.getTransactionRef());
-//            paymentRepository.save(payment);
-//        }
-
-//        return booking;
         return bookingMapper.toBookingResponse(booking);
     }
 
-    @Override
-    public Optional<Booking> getBookingByCode(String bookingCode) {
-        return Optional.empty();
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    public List<Booking> getBookings() {
+        return bookingRepository.findAll();
     }
 
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'MANAGER', 'SALE_AGENT')")
+    @PreAuthorize("hasRole('CUSTOMER')")
+    public List<Booking> getMyBookings() {
+        log.info("get my bookings...");
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String emailFromToken = authentication.getName();
+        log.info("Authenticated email: {}", emailFromToken);
+
+        // Find the current user by email
+        User currentUser = userRepository.findByEmail(emailFromToken)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+
+        // Find all bookings by this user
+        List<Booking> bookings = bookingRepository.findByBookedBy(currentUser);
+
+        if (bookings.isEmpty()) {
+            throw new AppException(ErrorCode.BOOKING_NOT_FOUND);
+        }
+
+        return bookings;
+    }
+
+    @Override
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'SALE_AGENT')")
+    public Optional<Booking> getBookingByCode(String bookingCode) {
+        Booking booking = bookingRepository.findByBookingCode(bookingCode)
+                .orElseThrow(() -> new AppException(ErrorCode.BOOKING_NOT_FOUND));
+        return Optional.of(booking);
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'SALE_AGENT')")
+    public List<Booking> searchBookings(String airlineCode, String aircraftCode, String airportCode, String flightNumber) {
+        log.info("Fetching bookings with airlineCode={}, aircraftCode={}, airportCode={}, flightNumber={}",
+                airlineCode, aircraftCode, airportCode, flightNumber);
+
+        try {
+            List<Booking> bookings = bookingRepository.findByFilters(airlineCode, aircraftCode, airportCode, flightNumber);
+            log.info("Found {} bookings", bookings.size());
+            return bookings;
+        } catch (Exception e) {
+            log.error("Error fetching bookings: {}", e.getMessage(), e);
+            throw new RuntimeException("Unable to fetch bookings", e);
+        }
+    }
+
+    @PreAuthorize("hasAuthority('BOOKING_EDIT')")
     public BookingResponse updateBooking(String code, UpdateBookingRequest request) {
         Booking booking = bookingRepository.findByBookingCode(code)
                 .orElseThrow(() -> new AppException(ErrorCode.BOOKING_NOT_FOUND));
@@ -248,7 +274,6 @@ public class BookingServiceImpl implements BookingService {
             p.setBooking(booking);          // ĐẶT CHIỀU CON TRƯỚC
             booking.getPassengers().add(p); // rồi thêm vào danh sách cha
         }
-
 
         booking.setStatus(request.getStatus());
         return bookingMapper.toBookingResponse(bookingRepository.save(booking));
