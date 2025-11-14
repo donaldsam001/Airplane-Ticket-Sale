@@ -70,13 +70,48 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    @PostAuthorize("hasAuthority('USER_MANAGE')")
-    public User findByEmail(String email) {
-        return userRepository.findByEmail(email)
+    @PostAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'SALE_AGENT')")
+    public UserResponse findByEmail(String email) {
+        var authentication = SecurityContextHolder.getContext();
+        String emailFromToken = authentication.getAuthentication().getName();
+        log.info("email: {}",emailFromToken);
+
+        // Load current user from DB to check role
+        User currentUser = userRepository.findByEmail(emailFromToken)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+
+        boolean isStaff = currentUser.getRoles() != null &&
+                currentUser.getRoles().stream()
+                        .map(Role::getName)
+                        .anyMatch(role -> "ADMIN".equals(role)  ||
+                                                "MANAGER".equals(role) ||
+                                                "SALE_AGENT".equals(role));
+
+        if (!isStaff) {
+            log.info("Token not valid.");
+            throw new AppException(ErrorCode.INVALID_TOKEN);
+        }
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+
+        return userMapper.toUserResponse(userRepository.save(user));
     }
 
-    @PreAuthorize("hasRole('CUSTOMER') or hasRole('ADMIN')")
+    @PostAuthorize("hasAuthority('SELF_MANAGE')")
+    public UserResponse getMyInfo(){
+        var authentication = SecurityContextHolder.getContext();
+        String emailFromToken = authentication.getAuthentication().getName();
+        log.info("email: {}",emailFromToken);
+
+        // Load current user from DB to check role
+        User currentUser = userRepository.findByEmail(emailFromToken)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+
+        return userMapper.toUserResponse(userRepository.save(currentUser));
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'CUSTOMER')")
     public UserResponse updateUser(String email, UserUpdateRequest request) {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
@@ -95,7 +130,7 @@ public class UserServiceImpl implements UserService {
                         .anyMatch(n -> "ADMIN".equals(n) || "ROLE_ADMIN".equals(n));
 
         if (!user.getEmail().equals(emailFromToken) && !isAdmin) {
-            log.info("email not valid.");
+            log.info("Token not valid.");
             throw new AccessDeniedException("Cannot update other user info");
         }
 
@@ -106,8 +141,11 @@ public class UserServiceImpl implements UserService {
     }
 
     @PreAuthorize("hasAuthority('USER_MANAGE')")
-    public List<User> getUsers() {
-        return userRepository.findAll();
+    public List<UserResponse> getUsers() {
+        List<User> users = userRepository.findAll();
+        return users.stream()
+                .map(userMapper::toUserResponse)
+                .toList();
     }
 
     @PreAuthorize("hasAuthority('USER_MANAGE')")

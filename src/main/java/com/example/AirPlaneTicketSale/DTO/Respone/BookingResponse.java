@@ -24,13 +24,12 @@ public class BookingResponse {
     /** The ID of the user making the booking (from authentication context) */
     User user;
 
-
     SeatType seatType;
     /** Total expected price (can be validated against system calculation) */
     BigDecimal totalPrice;
 
     /** List of passengers to include in the booking */
-    List<PassengerRequest> passengers;
+//    List<PassengerRequest> passengers;
 
     /** Optional notes (e.g., seat preference, special meal, wheelchair request) */
     String notes;

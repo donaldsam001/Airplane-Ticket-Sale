@@ -72,14 +72,14 @@ public class UserController {
         return apiResponse;
     }
 
-    @GetMapping("{email}")
-    APIResponse<User> getMyInfo(@PathVariable String email) {
-        return APIResponse.<User>builder().result(userService.findByEmail(email)).build();
+    @GetMapping()
+    APIResponse<UserResponse> getMyInfo() {
+        return APIResponse.<UserResponse>builder().result(userService.getMyInfo()).build();
     }
 
     @GetMapping("/bookings")
-    APIResponse<List<Booking>> getMyBookings(){
-        return APIResponse.<List<Booking>>builder()
+    APIResponse<List<BookingResponse>> getMyBookings(){
+        return APIResponse.<List<BookingResponse>>builder()
                 .result(bookingService.getMyBookings())
                 .build();
     }

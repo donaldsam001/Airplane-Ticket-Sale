@@ -22,6 +22,6 @@ public class UserResponse {
     String phone;
     LocalDateTime registeredAt;
     Boolean isActive;
-    List<Booking> bookings;
+//    List<Booking> bookings;
     Set<RoleResponse> roles;
 }
