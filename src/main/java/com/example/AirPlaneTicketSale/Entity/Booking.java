@@ -6,6 +6,7 @@ import java.util.*;
 
 import com.example.AirPlaneTicketSale.DTO.Enums.BookingStatus;
 import com.example.AirPlaneTicketSale.DTO.Enums.PaymentStatus;
+import com.example.AirPlaneTicketSale.DTO.Enums.SeatType;
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
@@ -57,8 +58,12 @@ public class Booking {
     @Column(precision = 12, scale = 2, nullable = false)
     private BigDecimal totalPrice;
 
-    @OneToMany(mappedBy = "booking", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private SeatType seatType;
+
     @JsonManagedReference("bookings-passengers") // parent → list of passengers
+    @OneToMany(mappedBy = "booking", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Passenger> passengers = new ArrayList<>();
     //
     @OneToMany(mappedBy = "booking", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -71,4 +76,13 @@ public class Booking {
     private String notes;
 
     // constructors/getters/setters...
+    public void addPassenger(Passenger p) {
+        passengers.add(p);
+        p.setBooking(this);
+    }
+
+    public void removePassenger(Passenger p) {
+        passengers.remove(p);
+        p.setBooking(null);
+    }
 }

@@ -1,5 +1,6 @@
 package com.example.AirPlaneTicketSale.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import com.example.AirPlaneTicketSale.DTO.Request.*;
@@ -23,12 +24,6 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 @Slf4j
 public class AdminService {
-    private final PaymentRepository paymentRepository;
-    private final BookingRepository bookingRepository;
-    FlightMapper flightMapper;
-    FlightRepository flightRepository;
-    BookingMapper bookingMapper;
-    UserMapper userMapper;
     AirportMapper airportMapper;
     AirportRepository airportRepository;
 
@@ -37,59 +32,25 @@ public class AdminService {
 
     AirlineMapper airlineMapper;
     AirlineRepository airlineRepository;
-    AirlineRepository airlineRepository1;
-
-    AirportRepository airportRepository1;
-    AirportRepository airportRepository2;
-    AircraftRepository aircraftRepository1;
     UserRepository userRepository;
 
-
-//    @PreAuthorize("hasAuthority('SCOPE_ADMIN')")
-    @PreAuthorize("hasRole('ADMIN')")
-    public List<User> getUsers() {
-        return userRepository.findAll();
-    }
-
+    @PreAuthorize("hasAuthority('CONFIG_EDIT')")
     public List<Airport> getAirports() {
         return airportRepository.findAll();
     }
 
+    @PreAuthorize("hasAuthority('CONFIG_EDIT')")
     public List<Airline> getAirlines() {
         return airlineRepository.findAll();
     }
 
+    @PreAuthorize("hasAuthority('CONFIG_EDIT')")
     public List<Aircraft> getAircrafts() {
         return aircraftRepository.findAll();
     }
 
-    public List<Flight> getFlights() {
-        return flightRepository.findAll();
-    }
-
-    public List<Booking> getBookings() {
-        return bookingRepository.findAll();
-    }
-
-    public List<Payment> getPayments() {
-        return paymentRepository.findAll();
-    }
-
-    public List<Booking> getBookings(String airlineCode, String aircraftCode, String airportCode, String flightNumber) {
-        log.info("Fetching bookings with airlineCode={}, aircraftCode={}, airportCode={}, flightNumber={}",
-                airlineCode, aircraftCode, airportCode, flightNumber);
-
-        try {
-            List<Booking> bookings = bookingRepository.findByFilters(airlineCode, aircraftCode, airportCode, flightNumber);
-            log.info("Found {} bookings", bookings.size());
-            return bookings;
-        } catch (Exception e) {
-            log.error("Error fetching bookings: {}", e.getMessage(), e);
-            throw new RuntimeException("Unable to fetch bookings", e);
-        }
-    }
-
     @Transactional
+    @PreAuthorize("hasAuthority('CONFIG_EDIT')")
     public AircraftResponse createAircraft(String airlineCode, CreateAircraftRequest request) {
         log.info("Create aircraft.");
 
@@ -121,7 +82,7 @@ public class AdminService {
         }
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('CONFIG_EDIT')")
     public AirlineResponse createAirline(CreateAirlineRequest request) {
         log.info("Create airline.");
         if(airlineRepository.findByCode(request.getCode()).isPresent()){
@@ -133,6 +94,7 @@ public class AdminService {
         return airlineMapper.toAirlineResponse(airlineRepository.save(airline));
     }
 
+    @PreAuthorize("hasAuthority('CONFIG_EDIT')")
     public AirportResponse createAirport(CreateAirportRequest request) {
         log.info("Create airport.");
         if(airportRepository.findByCode(request.getCode()).isPresent()){
@@ -143,6 +105,7 @@ public class AdminService {
         return airportMapper.toAirportResponse(airportRepository.save(airport));
     }
 
+    @PreAuthorize("hasAuthority('CONFIG_EDIT')")
     public AirlineResponse updateAirline(String code, UpdateAirlineRequest request){
         Airline airline = airlineRepository.findByCode(code)
                 .orElseThrow(()-> new AppException(ErrorCode.AIRLINE_NOT_FOUND));
@@ -152,6 +115,7 @@ public class AdminService {
         return airlineMapper.toAirlineResponse( airlineRepository.save(airline));
     }
 
+    @PreAuthorize("hasAuthority('CONFIG_EDIT')")
     public AircraftResponse updateAircraft(String registrationNumber, UpdateAircraftRequest request){
         Aircraft aircraft = aircraftRepository.findByRegistrationNumber(registrationNumber)
                 .orElseThrow(()-> new AppException(ErrorCode.AIRCRAFT_NOT_FOUND));
@@ -161,6 +125,7 @@ public class AdminService {
         return aircraftMapper.toAircraftResponse( aircraftRepository.save(aircraft));
     }
 
+    @PreAuthorize("hasAuthority('CONFIG_EDIT')")
     public AirportResponse updateAirport (String code, UpdateAirportRequest request){
         Airport airport = airportRepository.findByCode(code)
                 .orElseThrow(()-> new AppException(ErrorCode.AIRPORT_NOT_FOUND));
@@ -169,42 +134,4 @@ public class AdminService {
 
         return airportMapper.toAirportResponse( airportRepository.save(airport));
     }
-
-    //     @PreAuthorize("hasRole('ADMIN') or hasRole('MANAGER')")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
-    public FlightResponse updateFlight (String code, UpdateFlightRequest request){
-        Flight flight = flightRepository.findByFlightNumber(code)
-                .orElseThrow(()-> new AppException(ErrorCode.FLIGHT_NOT_FOUND));
-
-        flightMapper.updateFlight(flight, request);
-
-        return flightMapper.toFlightResponse( flightRepository.save(flight));
-    }
-
-    public UserResponse disableUser(String email) {
-        log.info("Disabling user with email: {}", email);
-
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
-
-        if (!user.getIsActive()) {
-            log.warn("User with email {} is already disabled", email);
-            throw new AppException(ErrorCode.USER_ALREADY_DISABLED);
-        }
-
-        user.setIsActive(false);
-        User savedUser = userRepository.save(user);
-
-        log.info("User with email {} has been disabled successfully", email);
-
-        return userMapper.toUserResponse(savedUser);
-    }
-
-//    Should not do like this.
-//    public void deleteUser(String email){
-//        User user = userRepository.findByEmail(email)
-//                .orElseThrow(()-> new AppException(ErrorCode.USER_NOT_EXISTED));
-//
-//        userRepository.delete(user);
-//    }
 }

@@ -1,12 +1,13 @@
 package com.example.AirPlaneTicketSale.Controller;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 import com.example.AirPlaneTicketSale.DTO.Request.*;
 import com.example.AirPlaneTicketSale.DTO.Respone.*;
 import com.example.AirPlaneTicketSale.Entity.*;
-import com.example.AirPlaneTicketSale.Service.AdminService;
-import com.example.AirPlaneTicketSale.Service.FlightServiceImpl;
+import com.example.AirPlaneTicketSale.Service.*;
 import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -23,6 +24,10 @@ import org.springframework.web.bind.annotation.*;
 public class AdminController {
     AdminService adminService;
     FlightServiceImpl flightService;
+    BookingServiceImpl bookingService;
+    PaymentServiceImpl paymentService;
+    UserServiceImpl userService;
+
 
     @PostMapping("{airlineCode}/{aircraftCode}/{departureCode}/{destinationCode}/flight")
     APIResponse<FlightResponse> createFlight(
@@ -57,7 +62,7 @@ public class AdminController {
         return apiResponse;
     }
 
-    @PutMapping("/airline/update/{code}")
+    @PutMapping("/airline/{code}")
     APIResponse<AirlineResponse> updateAirline(@PathVariable String code, @RequestBody UpdateAirlineRequest request) {
         APIResponse<AirlineResponse> apiResponse = new APIResponse<>();
         apiResponse.setResult(adminService.updateAirline(code, request));
@@ -81,15 +86,14 @@ public class AdminController {
     @PutMapping("/flight/{code}")
     APIResponse<FlightResponse> updateFlight(@PathVariable String code, @RequestBody UpdateFlightRequest request) {
         APIResponse<FlightResponse> apiResponse = new APIResponse<>();
-        apiResponse.setResult(adminService.updateFlight(code, request));
+        apiResponse.setResult(flightService.updateFlight(code, request));
         return apiResponse;
     }
-
 
     // GET LIST USER(FULL INFO)
     @GetMapping("/users")
     APIResponse<List<User>> getUsers() {
-        return APIResponse.<List<User>>builder().result(adminService.getUsers()).build();
+        return APIResponse.<List<User>>builder().result(userService.getUsers()).build();
     }
 
     // GET LIST AIRPORT(FULL AIRPORT)
@@ -117,18 +121,26 @@ public class AdminController {
     }
 
     // GET LIST AIRCRAFT(FULL AIRPORT)
-    @GetMapping("/flights")
-    APIResponse<List<Flight>> getFlights() {
-        return APIResponse.<List<Flight>>builder()
-                .result(adminService.getFlights())
+    @PostMapping("/flights/search")
+    APIResponse<List<FlightResponse>> getFlights(@Valid @RequestBody SearchFlightRequest request) {
+        return APIResponse.<List<FlightResponse>>builder()
+                .result(flightService.searchFlights(request))
                 .build();
     }
 
     // GET LIST AIRCRAFT(FULL AIRPORT)
+    @GetMapping("/flights")
+    APIResponse<List<Flight>> getAllFlights() {
+        return APIResponse.<List<Flight>>builder()
+                .result(flightService.getAllFlights())
+                .build();
+    }
+
+    // GET LIST BOOKINGS(FULL BOOKINGS)
     @GetMapping("/bookings")
     APIResponse<List<Booking>> getBookings() {
         return APIResponse.<List<Booking>>builder()
-                .result(adminService.getBookings())
+                .result(bookingService.getBookings())
                 .build();
     }
 
@@ -140,7 +152,14 @@ public class AdminController {
             @PathVariable String flightNumber) {
 
         return APIResponse.<List<Booking>>builder()
-                .result(adminService.getBookings(airlineCode, aircraftCode, airportCode, flightNumber))
+                .result(bookingService.searchBookings(airlineCode, aircraftCode, airportCode, flightNumber))
+                .build();
+    }
+
+    @GetMapping("/bookings/{code}")
+    APIResponse<Optional<Booking>> getBookingByCode(@PathVariable String code) {
+        return APIResponse.<Optional<Booking>>builder()
+                .result(bookingService.getBookingByCode(code))
                 .build();
     }
 
@@ -148,21 +167,14 @@ public class AdminController {
     @GetMapping("payments")
     APIResponse<List<Payment>> getPayments() {
         return APIResponse.<List<Payment>>builder()
-                .result(adminService.getPayments())
+                .result(paymentService.getPayments())
                 .build();
     }
 
     @PutMapping("/disable/{email}")
     public APIResponse<UserResponse> disableUser(@PathVariable String email){
         return APIResponse.<UserResponse>builder()
-                .result(adminService.disableUser(email))
+                .result(userService.disableUser(email))
                 .build();
     }
-
-//    Should not delete user.
-//    @DeleteMapping("deleteUser/{email}")
-//    String deleteUser(@PathVariable String email){
-//        adminService.deleteUser(email);
-//        return "Deleted user.";
-//    }
 }

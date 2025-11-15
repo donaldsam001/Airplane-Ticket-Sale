@@ -36,7 +36,7 @@ public class Passenger {
 
     private String nationality;
 
-    @ManyToOne(optional = false)
+    @ManyToOne()
     @JoinColumn(name = "booking_id")
     @JsonBackReference("bookings-passengers") // child → parent
     private Booking booking;

@@ -32,6 +32,7 @@ public class User {
     @Column(nullable = false, unique = true)
     String email;
 
+    String username;
     @Column(nullable = false)
     String passwordHash; // store hashed password
 

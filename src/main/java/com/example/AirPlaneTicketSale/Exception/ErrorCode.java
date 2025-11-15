@@ -10,16 +10,18 @@ public enum ErrorCode {
     USER_NOT_EXISTED(1004, "User not exited",HttpStatus.BAD_REQUEST),
     USER_EXISTED(1005, "User exited", HttpStatus.BAD_REQUEST),
     INVALID_KEY(4004, "Invalid massage key.",HttpStatus.BAD_REQUEST),
-    USERNAME_INVALID(1044, "Username must have 3 -> 20 characters.",HttpStatus.BAD_REQUEST),
+    USERNAME_INVALID(1044, "Username must have {min} -> 20 characters.",HttpStatus.BAD_REQUEST),
     PASSWORD_INVALID(1045, "Password must be at least 8 characters, contain A-z, !@#...",HttpStatus.BAD_REQUEST),
     UNCATEGORIZED_EXCEPTION(9999, "Uncategorized error",HttpStatus.BAD_REQUEST),
-    ERROR_NAME(1061, "Just use A-> z characters.",HttpStatus.BAD_REQUEST),
-    ERROR_EMAIL(1062, "Email must include @, and size <= 40.",HttpStatus.BAD_REQUEST),
-    ERROR_PHONE(1063, "Phone numbers must have 5 -> 10 characters.",HttpStatus.BAD_REQUEST),
-    INVALID_TOTAL_SEATS(1064, "Total seats must have at least 50 - 300 seats.",HttpStatus.BAD_REQUEST),
+    INVALID_NAME(1061, "Just use A-> z characters.",HttpStatus.BAD_REQUEST),
+    INVALID_EMAIL(1062, "Email must include @, and size <= 40.",HttpStatus.BAD_REQUEST),
+    INVALID_PHONE(1063, "Phone numbers must have {min} -> 11 numbers.",HttpStatus.BAD_REQUEST),
+    INVALID_TOTAL_SEATS(1064, "Total seats must have at least {min} - 300 seats.",HttpStatus.BAD_REQUEST),
     INVALID_PRICE(1065, "Price > 0.",HttpStatus.BAD_REQUEST),
     INVALID_AVAILABLE_SEATS(1066, "The available seat must < total seats.",HttpStatus.BAD_REQUEST),
+
     USER_ALREADY_DISABLED(8000,"User already disable.",HttpStatus.BAD_REQUEST),
+
     // ==== NOT FOUND ERRORS (1000–1069) ====
     AIRLINE_NOT_FOUND(1071, "Airline not found in the system.",HttpStatus.BAD_REQUEST),
     AIRCRAFT_NOT_FOUND(1072, "Aircraft not found in the system.",HttpStatus.BAD_REQUEST),
