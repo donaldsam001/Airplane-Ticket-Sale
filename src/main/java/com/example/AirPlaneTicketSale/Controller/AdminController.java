@@ -87,13 +87,13 @@ public class AdminController {
 
 
     // GET LIST USER(FULL INFO)
-    @GetMapping("listUsers")
+    @GetMapping("/users")
     APIResponse<List<User>> getUsers() {
         return APIResponse.<List<User>>builder().result(adminService.getUsers()).build();
     }
 
     // GET LIST AIRPORT(FULL AIRPORT)
-    @GetMapping("listAirports")
+    @GetMapping("/airports")
     APIResponse<List<Airport>> getAirports() {
         return APIResponse.<List<Airport>>builder()
                 .result(adminService.getAirports())
@@ -101,7 +101,7 @@ public class AdminController {
     }
 
     // GET LIST AIRLINE(FULL AIRPORT)
-    @GetMapping("listAirlines")
+    @GetMapping("/airlines")
     APIResponse<List<Airline>> getAirlines() {
         return APIResponse.<List<Airline>>builder()
                 .result(adminService.getAirlines())
@@ -109,15 +109,15 @@ public class AdminController {
     }
 
     // GET LIST AIRCRAFT(FULL AIRPORT)
-    @GetMapping("listAircrafts")
-    APIResponse<List<Aircraft>> getAircrafts() {
+    @GetMapping("/aircraft")
+    APIResponse<List<Aircraft>> getAircraft() {
         return APIResponse.<List<Aircraft>>builder()
                 .result(adminService.getAircrafts())
                 .build();
     }
 
     // GET LIST AIRCRAFT(FULL AIRPORT)
-    @GetMapping("listFlights")
+    @GetMapping("/flights")
     APIResponse<List<Flight>> getFlights() {
         return APIResponse.<List<Flight>>builder()
                 .result(adminService.getFlights())
@@ -125,7 +125,7 @@ public class AdminController {
     }
 
     // GET LIST AIRCRAFT(FULL AIRPORT)
-    @GetMapping("listBookings")
+    @GetMapping("/bookings")
     APIResponse<List<Booking>> getBookings() {
         return APIResponse.<List<Booking>>builder()
                 .result(adminService.getBookings())
@@ -145,7 +145,7 @@ public class AdminController {
     }
 
     // GET LIST AIRCRAFT(FULL AIRPORT)
-    @GetMapping("listPayments")
+    @GetMapping("payments")
     APIResponse<List<Payment>> getPayments() {
         return APIResponse.<List<Payment>>builder()
                 .result(adminService.getPayments())

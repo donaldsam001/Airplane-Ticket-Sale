@@ -15,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
@@ -43,6 +44,9 @@ public class AdminService {
     AircraftRepository aircraftRepository1;
     UserRepository userRepository;
 
+
+//    @PreAuthorize("hasAuthority('SCOPE_ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public List<User> getUsers() {
         return userRepository.findAll();
     }
@@ -117,6 +121,7 @@ public class AdminService {
         }
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     public AirlineResponse createAirline(CreateAirlineRequest request) {
         log.info("Create airline.");
         if(airlineRepository.findByCode(request.getCode()).isPresent()){
@@ -165,6 +170,8 @@ public class AdminService {
         return airportMapper.toAirportResponse( airportRepository.save(airport));
     }
 
+    //     @PreAuthorize("hasRole('ADMIN') or hasRole('MANAGER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     public FlightResponse updateFlight (String code, UpdateFlightRequest request){
         Flight flight = flightRepository.findByFlightNumber(code)
                 .orElseThrow(()-> new AppException(ErrorCode.FLIGHT_NOT_FOUND));
