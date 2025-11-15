@@ -1,8 +1,6 @@
 package com.example.AirPlaneTicketSale.Controller;
 
-import com.example.AirPlaneTicketSale.DTO.Request.CreateBookingRequest;
-import com.example.AirPlaneTicketSale.DTO.Request.PaymentRequest;
-import com.example.AirPlaneTicketSale.DTO.Request.UserRegistrationRequest;
+import com.example.AirPlaneTicketSale.DTO.Request.*;
 import com.example.AirPlaneTicketSale.DTO.Respone.APIResponse;
 import com.example.AirPlaneTicketSale.DTO.Respone.BookingResponse;
 import com.example.AirPlaneTicketSale.DTO.Respone.PaymentGatewayResponse;
@@ -29,19 +27,18 @@ public class UserController {
     BookingServiceImpl bookingService;
     PaymentServiceImpl paymentService;
 
-    // Step 1: Initiate payment (from booking)
-    @PostMapping("/payment/initiate/{bookingId}")
-    public APIResponse<Payment> initiatePayment(
-            @PathVariable Long bookingId, @RequestBody @Valid PaymentRequest request) {
+//    // Step 1: Initiate payment (from booking)
+//    @PostMapping("/payment/initiate/{bookingId}")
+//    public APIResponse<Payment> initiatePayment(
+//            @PathVariable Long bookingId, @RequestBody @Valid PaymentRequest request) {
+//
+//        APIResponse<Payment> response = new APIResponse<>();
+//        Payment payment = paymentService.initiatePayment(bookingId, request);
+//        response.setResult(payment);
+//        response.setMessage("Payment initiated successfully.");
+//        return response;
+//    }
 
-        APIResponse<Payment> response = new APIResponse<>();
-        Payment payment = paymentService.initiatePayment(bookingId, request);
-        response.setResult(payment);
-        response.setMessage("Payment initiated successfully.");
-        return response;
-    }
-
-    // Step 2: Handle callback from payment gateway
     @PostMapping("/payment/callback/{transactionRef}")
     public APIResponse<Payment> handlePaymentCallback(@PathVariable String transactionRef, @RequestBody PaymentGatewayResponse callbackResponse) {
         APIResponse<Payment> response = new APIResponse<>();
@@ -51,10 +48,27 @@ public class UserController {
         return response;
     }
 
+    @PostMapping("/payment/refund/{transactionRef}")
+    public APIResponse<Payment> refundedPayment(@PathVariable String transactionRef){
+        APIResponse<Payment> response = new APIResponse<>();
+        Payment payment = paymentService.refunded(transactionRef);
+        response.setResult(payment);
+        response.setMessage("Refunded payment for user.");
+        return response;
+    }
+
     @PostMapping("{flightNumber}/booking")
     APIResponse<BookingResponse> createBooking(@PathVariable String flightNumber, @RequestBody @Valid CreateBookingRequest request) {
         APIResponse<BookingResponse> apiResponse = new APIResponse<>();
         apiResponse.setResult(bookingService.createBooking(flightNumber, request));
+
+        return apiResponse;
+    }
+
+    @PostMapping("booking/{bookingCode}/cancel")
+    APIResponse<BookingResponse> cancelBooking(@PathVariable String bookingCode, @RequestBody @Valid CancelRequest request) {
+        APIResponse<BookingResponse> apiResponse = new APIResponse<>();
+        apiResponse.setResult(bookingService.cancelBooking(bookingCode, request));
 
         return apiResponse;
     }
@@ -67,10 +81,22 @@ public class UserController {
         return apiResponse;
     }
 
-        @GetMapping("myInfo/{email}")
-        APIResponse<User> getMyInfo(@PathVariable String email) {
-            return APIResponse.<User>builder().result(userService.findByEmail(email)).build();
-        }
+    @GetMapping("myInfo/{email}")
+    APIResponse<User> getMyInfo(@PathVariable String email) {
+        return APIResponse.<User>builder().result(userService.findByEmail(email)).build();
+    }
+
+    @PutMapping("update/{email}")
+    UserResponse updateUser(@PathVariable String email, @RequestBody UserUpdateRequest request){
+        return userService.updateUser(email,request);
+    }
+
+    @PutMapping("/booking/{code}")
+    APIResponse<BookingResponse> updateBooking(@PathVariable String code, @RequestBody UpdateBookingRequest request) {
+        APIResponse<BookingResponse> apiResponse = new APIResponse<>();
+        apiResponse.setResult(userService.updateBooking(code, request));
+        return apiResponse;
+    }
 
     //    @PostMapping("/booking")
     //    APIResponse<UserResponse> createBooking(@RequestBody @Valid CreateBookingRequest request){

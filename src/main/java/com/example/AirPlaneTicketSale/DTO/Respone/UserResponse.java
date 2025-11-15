@@ -20,8 +20,8 @@ public class UserResponse {
     String firstName;
     String lastName;
     String phone;
-    Set<String> roles;
     LocalDateTime registeredAt;
     Boolean isActive;
     List<Booking> bookings;
+    Set<RoleResponse> roles;
 }

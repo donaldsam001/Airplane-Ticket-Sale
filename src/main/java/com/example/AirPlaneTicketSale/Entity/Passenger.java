@@ -3,6 +3,7 @@ package com.example.AirPlaneTicketSale.Entity;
 import java.time.LocalDate;
 import java.util.*;
 
+import com.example.AirPlaneTicketSale.DTO.Enums.PassengerType;
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import jakarta.persistence.GeneratedValue;

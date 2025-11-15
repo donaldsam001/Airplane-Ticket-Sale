@@ -7,10 +7,7 @@ import com.example.AirPlaneTicketSale.DTO.Respone.*;
 import com.example.AirPlaneTicketSale.Entity.*;
 import com.example.AirPlaneTicketSale.Exception.AppException;
 import com.example.AirPlaneTicketSale.Exception.ErrorCode;
-import com.example.AirPlaneTicketSale.Mapper.AircraftMapper;
-import com.example.AirPlaneTicketSale.Mapper.AirlineMapper;
-import com.example.AirPlaneTicketSale.Mapper.AirportMapper;
-import com.example.AirPlaneTicketSale.Mapper.FlightMapper;
+import com.example.AirPlaneTicketSale.Mapper.*;
 import com.example.AirPlaneTicketSale.Repository.*;
 import jakarta.transaction.Transactional;
 import lombok.AccessLevel;
@@ -29,7 +26,8 @@ public class AdminService {
     private final BookingRepository bookingRepository;
     FlightMapper flightMapper;
     FlightRepository flightRepository;
-
+    BookingMapper bookingMapper;
+    UserMapper userMapper;
     AirportMapper airportMapper;
     AirportRepository airportRepository;
 
@@ -139,4 +137,67 @@ public class AdminService {
 
         return airportMapper.toAirportResponse(airportRepository.save(airport));
     }
+
+    public AirlineResponse updateAirline(String code, UpdateAirlineRequest request){
+        Airline airline = airlineRepository.findByCode(code)
+                .orElseThrow(()-> new AppException(ErrorCode.AIRLINE_NOT_FOUND));
+
+        airlineMapper.updateAirline(airline, request);
+
+        return airlineMapper.toAirlineResponse( airlineRepository.save(airline));
+    }
+
+    public AircraftResponse updateAircraft(String registrationNumber, UpdateAircraftRequest request){
+        Aircraft aircraft = aircraftRepository.findByRegistrationNumber(registrationNumber)
+                .orElseThrow(()-> new AppException(ErrorCode.AIRCRAFT_NOT_FOUND));
+
+        aircraftMapper.updateAircraft(aircraft, request);
+
+        return aircraftMapper.toAircraftResponse( aircraftRepository.save(aircraft));
+    }
+
+    public AirportResponse updateAirport (String code, UpdateAirportRequest request){
+        Airport airport = airportRepository.findByCode(code)
+                .orElseThrow(()-> new AppException(ErrorCode.AIRPORT_NOT_FOUND));
+
+        airportMapper.updateAirport(airport, request);
+
+        return airportMapper.toAirportResponse( airportRepository.save(airport));
+    }
+
+    public FlightResponse updateFlight (String code, UpdateFlightRequest request){
+        Flight flight = flightRepository.findByFlightNumber(code)
+                .orElseThrow(()-> new AppException(ErrorCode.FLIGHT_NOT_FOUND));
+
+        flightMapper.updateFlight(flight, request);
+
+        return flightMapper.toFlightResponse( flightRepository.save(flight));
+    }
+
+    public UserResponse disableUser(String email) {
+        log.info("Disabling user with email: {}", email);
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+
+        if (!user.getIsActive()) {
+            log.warn("User with email {} is already disabled", email);
+            throw new AppException(ErrorCode.USER_ALREADY_DISABLED);
+        }
+
+        user.setIsActive(false);
+        User savedUser = userRepository.save(user);
+
+        log.info("User with email {} has been disabled successfully", email);
+
+        return userMapper.toUserResponse(savedUser);
+    }
+
+//    Should not do like this.
+//    public void deleteUser(String email){
+//        User user = userRepository.findByEmail(email)
+//                .orElseThrow(()-> new AppException(ErrorCode.USER_NOT_EXISTED));
+//
+//        userRepository.delete(user);
+//    }
 }

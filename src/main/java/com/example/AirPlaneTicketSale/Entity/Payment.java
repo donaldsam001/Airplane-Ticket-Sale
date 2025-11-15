@@ -2,8 +2,9 @@ package com.example.AirPlaneTicketSale.Entity;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.*;
 
+import com.example.AirPlaneTicketSale.DTO.Enums.PaymentMethod;
+import com.example.AirPlaneTicketSale.DTO.Enums.PaymentStatus;
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import jakarta.persistence.GeneratedValue;

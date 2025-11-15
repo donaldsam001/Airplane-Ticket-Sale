@@ -6,8 +6,7 @@ import java.time.LocalDateTime;
 import com.example.AirPlaneTicketSale.Entity.Booking;
 import com.example.AirPlaneTicketSale.Entity.Flight;
 import com.example.AirPlaneTicketSale.Entity.Passenger;
-import com.example.AirPlaneTicketSale.Entity.TicketStatus;
-import jakarta.persistence.*;
+import com.example.AirPlaneTicketSale.DTO.Enums.TicketStatus;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 

@@ -3,6 +3,10 @@ package com.example.AirPlaneTicketSale.Service;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+import com.example.AirPlaneTicketSale.DTO.Enums.BookingStatus;
+import com.example.AirPlaneTicketSale.DTO.Enums.PaymentMethod;
+import com.example.AirPlaneTicketSale.DTO.Enums.PaymentStatus;
+import com.example.AirPlaneTicketSale.DTO.Enums.TicketStatus;
 import com.example.AirPlaneTicketSale.DTO.Request.PaymentRequest;
 import com.example.AirPlaneTicketSale.DTO.Respone.PaymentGatewayResponse;
 import com.example.AirPlaneTicketSale.Entity.*;
@@ -101,6 +105,39 @@ public class PaymentServiceImpl implements PaymentService {
                     .issuedAt(LocalDateTime.now())
                     .build();
 
+            ticketRepository.save(ticket);
+        });
+
+        return payment;
+    }
+
+    @Override
+    public Payment refunded(String transactionRef){
+        Payment payment = paymentRepository
+                .findByTransactionRef(transactionRef)
+                .orElseThrow(() -> new AppException(ErrorCode.PAYMENT_NOT_FOUND));
+
+        payment.setStatus(PaymentStatus.REFUNDED);
+        payment.setPaidAt(LocalDateTime.now());
+        payment.setGatewayResponse("Refunded payment.");
+        paymentRepository.save(payment);
+
+        // Update booking and issue tickets
+        Booking booking = payment.getBooking();
+        booking.setPaymentStatus(payment.getStatus());
+        bookingRepository.save(booking);
+
+        // Update flight seat availability
+        Flight flight = booking.getFlight();
+        int usedSeats = booking.getPassengers().size();
+        flight.setAvailableSeats(flight.getAvailableSeats() + usedSeats);
+        flightRepository.save(flight);
+
+        booking.getPassengers().forEach(passenger -> {
+            Ticket ticket = ticketRepository.findByPassenger(passenger)
+                    .orElseThrow(()-> new AppException(ErrorCode.PASSENGER_NOT_FOUND));
+            ticket.setStatus(TicketStatus.REFUNDED);
+            ticket.setIssuedAt(LocalDateTime.now());
             ticketRepository.save(ticket);
         });
 

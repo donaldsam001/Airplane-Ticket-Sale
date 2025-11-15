@@ -3,6 +3,8 @@ package com.example.AirPlaneTicketSale.Entity;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+import com.example.AirPlaneTicketSale.DTO.Enums.PaymentMethod;
+import com.example.AirPlaneTicketSale.DTO.Enums.PaymentStatus;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
