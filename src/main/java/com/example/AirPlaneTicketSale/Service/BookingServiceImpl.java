@@ -173,7 +173,7 @@ public class BookingServiceImpl implements BookingService {
     }
 
     @PreAuthorize("hasRole('CUSTOMER')")
-    public List<Booking> getMyBookings() {
+    public List<BookingResponse> getMyBookings() {
         log.info("get my bookings...");
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String emailFromToken = authentication.getName();
@@ -190,7 +190,10 @@ public class BookingServiceImpl implements BookingService {
             throw new AppException(ErrorCode.BOOKING_NOT_FOUND);
         }
 
-        return bookings;
+
+        return bookings.stream()
+                .map(bookingMapper::toBookingResponse)
+                .toList();
     }
 
     @Override

@@ -36,16 +36,16 @@ public class AuthenticationController {
         return APIResponse.<IntrospectResponse>builder().result(result).build();
     }
 
-//    @PostMapping("/logout")
-//    APIResponse<Void> logout(@RequestBody LogoutRequest request) throws ParseException, JOSEException {
-//        authenticationService.logout(request);
-//        return APIResponse.<Void>builder().build();
-//    }
-//
-//    @PostMapping("/refresh")
-//    APIResponse<AuthenticationResponse> refresh(@RequestBody RefreshRequest request)
-//            throws ParseException, JOSEException {
-//        var result = authenticationService.refreshToken(request);
-//        return APIResponse.<AuthenticationResponse>builder().result(result).build();
-//    }
+    @PostMapping("/logout")
+    APIResponse<Void> logout(@RequestBody LogoutRequest request) throws ParseException, JOSEException {
+        authenticationService.logout(request);
+        return APIResponse.<Void>builder().build();
+    }
+
+    @PostMapping("/refresh")
+    APIResponse<AuthenticationResponse> refresh(@RequestBody RefreshRequest request)
+            throws ParseException, JOSEException {
+        var result = authenticationService.refreshToken(request);
+        return APIResponse.<AuthenticationResponse>builder().result(result).build();
+    }
 }

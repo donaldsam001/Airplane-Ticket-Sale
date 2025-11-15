@@ -90,11 +90,7 @@ public class AdminController {
         return apiResponse;
     }
 
-    // GET LIST USER(FULL INFO)
-    @GetMapping("/users")
-    APIResponse<List<User>> getUsers() {
-        return APIResponse.<List<User>>builder().result(userService.getUsers()).build();
-    }
+
 
     // GET LIST AIRPORT(FULL AIRPORT)
     @GetMapping("/airports")
@@ -169,6 +165,18 @@ public class AdminController {
         return APIResponse.<List<Payment>>builder()
                 .result(paymentService.getPayments())
                 .build();
+    }
+
+    // GET LIST USER(FULL INFO)
+    @GetMapping("/users")
+    APIResponse<List<UserResponse>> getUsers() {
+        return APIResponse.<List<UserResponse>>builder().result(userService.getUsers()).build();
+    }
+
+    // GET LIST USER(FULL INFO)
+    @GetMapping("/users/{email}")
+    APIResponse<UserResponse> findUser(@PathVariable String email) {
+        return APIResponse.<UserResponse>builder().result(userService.findByEmail(email)).build();
     }
 
     @PutMapping("/disable/{email}")
