@@ -2,9 +2,7 @@ package com.example.AirPlaneTicketSale.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 
 import com.example.AirPlaneTicketSale.DTO.Enums.BookingStatus;
@@ -12,9 +10,7 @@ import com.example.AirPlaneTicketSale.DTO.Enums.PaymentMethod;
 import com.example.AirPlaneTicketSale.DTO.Enums.PaymentStatus;
 import com.example.AirPlaneTicketSale.DTO.Request.*;
 import com.example.AirPlaneTicketSale.DTO.Respone.BookingResponse;
-import com.example.AirPlaneTicketSale.DTO.Respone.PaymentGatewayResponse;
 import com.example.AirPlaneTicketSale.Entity.*;
-import com.example.AirPlaneTicketSale.Entity.PaymentConfirmation;
 import com.example.AirPlaneTicketSale.Exception.AppException;
 import com.example.AirPlaneTicketSale.Exception.ErrorCode;
 import com.example.AirPlaneTicketSale.Mapper.BookingMapper;
@@ -44,13 +40,13 @@ public class BookingServiceImpl implements BookingService {
     PaymentService paymentService;
     PaymentServiceImpl paymentServiceImpl;
 
-
     @Override
     @PreAuthorize("hasAuthority('BOOKING_CREATE')")
     public BookingResponse createBooking(String flightNumber, CreateBookingRequest request) {
 
         log.info("Booking...");
-        Flight flight = flightRepository.findByFlightNumber(flightNumber)
+        Flight flight = flightRepository
+                .findByFlightNumber(flightNumber)
                 .orElseThrow(() -> new AppException(ErrorCode.FLIGHT_NOT_FOUND));
 
         User user = userRepository
@@ -58,7 +54,7 @@ public class BookingServiceImpl implements BookingService {
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
         String bookingCode = flightNumber + "-" + System.currentTimeMillis();
-        if(bookingRepository.findByBookingCode(bookingCode).isPresent()){
+        if (bookingRepository.findByBookingCode(bookingCode).isPresent()) {
             throw new AppException(ErrorCode.BOOKING_EXISTED);
         }
 
@@ -74,15 +70,16 @@ public class BookingServiceImpl implements BookingService {
         BigDecimal basePrice = booking.getSeatType().getBasePrice();
 
         // Optional: multiply by passenger count
-        BigDecimal totalPrice = basePrice.multiply(BigDecimal.valueOf(booking.getPassengers().size()));
+        BigDecimal totalPrice =
+                basePrice.multiply(BigDecimal.valueOf(booking.getPassengers().size()));
 
         booking.setTotalPrice(totalPrice);
         bookingRepository.save(booking);
 
         // ✅ Auto-create a pending payment
         PaymentRequest paymentRequest = new PaymentRequest();
-        String transactionRef = booking.getBookingCode() + "-"+ System.currentTimeMillis();
-        if (paymentRepository.findByTransactionRef(transactionRef).isPresent()){
+        String transactionRef = booking.getBookingCode() + "-" + System.currentTimeMillis();
+        if (paymentRepository.findByTransactionRef(transactionRef).isPresent()) {
             throw new AppException(ErrorCode.PAYMENT_EXISTED);
         }
         paymentRequest.setTransactionRef(transactionRef);
@@ -97,53 +94,30 @@ public class BookingServiceImpl implements BookingService {
     }
 
     @Override
-    public Booking confirmBookingPayment(String bookingCode, PaymentConfirmation confirmation) {
-        log.info("Confirming payment for booking {}", bookingCode);
-
-        Payment payment = paymentRepository
-                .findByTransactionRef(confirmation.getTransactionRef())
-                .orElseThrow(()->new AppException(ErrorCode.PAYMENT_NOT_FOUND));
-
-        // ✅ Delegate to PaymentService for confirmation logic
-        paymentService.handlePaymentCallback(payment.getTransactionRef(), new PaymentGatewayResponse(
-                confirmation.getPaymentMethod(),
-                confirmation.getPaymentStatus(),
-                confirmation.getGatewayResponse()));
-
-        // 🔄 Refresh booking after payment update
-        return bookingRepository
-                .findByBookingCode(bookingCode)
-                .orElseThrow(() -> new AppException(ErrorCode.BOOKING_NOT_FOUND));
-    }
-
-
-    @Override
     @PreAuthorize("hasAuthority('BOOKING_EDIT')")
     public BookingResponse cancelBooking(String bookingCode, CancelRequest request) {
-        Booking booking = bookingRepository.findByBookingCode(bookingCode)
-                .orElseThrow(()-> new AppException(ErrorCode.BOOKING_NOT_FOUND));
+        Booking booking = bookingRepository
+                .findByBookingCode(bookingCode)
+                .orElseThrow(() -> new AppException(ErrorCode.BOOKING_NOT_FOUND));
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String emailFromToken = authentication.getName();
         log.info("Authenticated email: {}", emailFromToken);
 
         // Load current user from DB to check role
-        User currentUser = userRepository.findByEmail(emailFromToken)
+        User currentUser = userRepository
+                .findByEmail(emailFromToken)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
         // Check if user has elevated roles
-        boolean isAdminOrStaff = currentUser.getRoles() != null &&
-                currentUser.getRoles().stream()
+        boolean isAdminOrStaff = currentUser.getRoles() != null
+                && currentUser.getRoles().stream()
                         .map(Role::getName)
-                        .anyMatch(role ->
-                                "ADMIN".equals(role) ||
-                                        "MANAGER".equals(role) ||
-                                        "SALE_AGENT".equals(role));
+                        .anyMatch(role -> "ADMIN".equals(role) || "MANAGER".equals(role) || "SALE_AGENT".equals(role));
 
         // Only allow USER to modify their own booking
-        boolean ownsBooking = currentUser.getBookings() != null &&
-                currentUser.getBookings().stream()
-                        .anyMatch(b -> b.getId().equals(booking.getId()));
+        boolean ownsBooking = currentUser.getBookings() != null
+                && currentUser.getBookings().stream().anyMatch(b -> b.getId().equals(booking.getId()));
 
         if (!isAdminOrStaff && !ownsBooking) {
             log.warn("Access denied: {} tried to cancel booking {}", emailFromToken, bookingCode);
@@ -180,7 +154,8 @@ public class BookingServiceImpl implements BookingService {
         log.info("Authenticated email: {}", emailFromToken);
 
         // Find the current user by email
-        User currentUser = userRepository.findByEmail(emailFromToken)
+        User currentUser = userRepository
+                .findByEmail(emailFromToken)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
         // Find all bookings by this user
@@ -190,27 +165,31 @@ public class BookingServiceImpl implements BookingService {
             throw new AppException(ErrorCode.BOOKING_NOT_FOUND);
         }
 
-
-        return bookings.stream()
-                .map(bookingMapper::toBookingResponse)
-                .toList();
+        return bookings.stream().map(bookingMapper::toBookingResponse).toList();
     }
 
     @Override
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'SALE_AGENT')")
     public Optional<Booking> getBookingByCode(String bookingCode) {
-        Booking booking = bookingRepository.findByBookingCode(bookingCode)
+        Booking booking = bookingRepository
+                .findByBookingCode(bookingCode)
                 .orElseThrow(() -> new AppException(ErrorCode.BOOKING_NOT_FOUND));
         return Optional.of(booking);
     }
 
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'SALE_AGENT')")
-    public List<Booking> searchBookings(String airlineCode, String aircraftCode, String airportCode, String flightNumber) {
-        log.info("Fetching bookings with airlineCode={}, aircraftCode={}, airportCode={}, flightNumber={}",
-                airlineCode, aircraftCode, airportCode, flightNumber);
+    public List<Booking> searchBookings(
+            String airlineCode, String aircraftCode, String airportCode, String flightNumber) {
+        log.info(
+                "Fetching bookings with airlineCode={}, aircraftCode={}, airportCode={}, flightNumber={}",
+                airlineCode,
+                aircraftCode,
+                airportCode,
+                flightNumber);
 
         try {
-            List<Booking> bookings = bookingRepository.findByFilters(airlineCode, aircraftCode, airportCode, flightNumber);
+            List<Booking> bookings =
+                    bookingRepository.findByFilters(airlineCode, aircraftCode, airportCode, flightNumber);
             log.info("Found {} bookings", bookings.size());
             return bookings;
         } catch (Exception e) {
@@ -221,7 +200,8 @@ public class BookingServiceImpl implements BookingService {
 
     @PreAuthorize("hasAuthority('BOOKING_EDIT')")
     public BookingResponse updateBooking(String code, UpdateBookingRequest request) {
-        Booking booking = bookingRepository.findByBookingCode(code)
+        Booking booking = bookingRepository
+                .findByBookingCode(code)
                 .orElseThrow(() -> new AppException(ErrorCode.BOOKING_NOT_FOUND));
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -229,22 +209,19 @@ public class BookingServiceImpl implements BookingService {
         log.info("Authenticated email: {}", emailFromToken);
 
         // Load current user from DB to check role
-        User currentUser = userRepository.findByEmail(emailFromToken)
+        User currentUser = userRepository
+                .findByEmail(emailFromToken)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
         // Check if user has elevated roles
-        boolean isAdminOrStaff = currentUser.getRoles() != null &&
-                currentUser.getRoles().stream()
+        boolean isAdminOrStaff = currentUser.getRoles() != null
+                && currentUser.getRoles().stream()
                         .map(Role::getName)
-                        .anyMatch(role ->
-                                "ADMIN".equals(role) ||
-                                        "MANAGER".equals(role) ||
-                                        "SALE_AGENT".equals(role));
+                        .anyMatch(role -> "ADMIN".equals(role) || "MANAGER".equals(role) || "SALE_AGENT".equals(role));
 
         // Only allow USER to modify their own booking
-        boolean ownsBooking = currentUser.getBookings() != null &&
-                currentUser.getBookings().stream()
-                        .anyMatch(b -> b.getId().equals(booking.getId()));
+        boolean ownsBooking = currentUser.getBookings() != null
+                && currentUser.getBookings().stream().anyMatch(b -> b.getId().equals(booking.getId()));
 
         if (!isAdminOrStaff && !ownsBooking) {
             log.warn("Access denied: {} tried to update booking {}", emailFromToken, code);
@@ -274,7 +251,7 @@ public class BookingServiceImpl implements BookingService {
                     .nationality(pr.getNationality())
                     .build();
 
-            p.setBooking(booking);          // ĐẶT CHIỀU CON TRƯỚC
+            p.setBooking(booking); // ĐẶT CHIỀU CON TRƯỚC
             booking.getPassengers().add(p); // rồi thêm vào danh sách cha
         }
 

@@ -32,8 +32,7 @@ public class SecurityConfig {
         this.customJwtDecoder = customJwtDecoder;
     }
 
-    private String[] PUBLIC_ENDPOINT = {"/auth/token", "/auth/introspect"
-            , "/users", "/auth/logout", "/auth/refresh"};
+    private String[] PUBLIC_ENDPOINT = {"/auth/token", "/auth/introspect", "/users", "/auth/logout", "/auth/refresh"};
 
     @Value("${jwt.signerKey}")
     private final String SIGNER_KEY = "EBCJ8goF8JkOx9H7nIwWRKfxMCK3vlI6liBUC/PoWP5/QpUdidJ8z8/NXhUH7Wul";
@@ -42,8 +41,9 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity httpSecurity) throws Exception {
         httpSecurity.authorizeHttpRequests(request -> request
                 //                .requestMatchers(HttpMethod.OPTIONS, "*/**").permitAll()
-                .requestMatchers(HttpMethod.POST, PUBLIC_ENDPOINT).permitAll()
-//                .requestMatchers(HttpMethod.POST, "/airplane/users/*/booking").permitAll()
+                .requestMatchers(HttpMethod.POST, PUBLIC_ENDPOINT)
+                .permitAll()
+                //                .requestMatchers(HttpMethod.POST, "/airplane/users/*/booking").permitAll()
 
                 //                        .requestMatchers(HttpMethod.GET, "/users")
                 //                        .hasAuthority("SCOPE_ADMIN")

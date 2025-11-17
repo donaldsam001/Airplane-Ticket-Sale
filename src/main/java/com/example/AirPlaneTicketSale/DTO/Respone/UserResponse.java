@@ -1,10 +1,8 @@
 package com.example.AirPlaneTicketSale.DTO.Respone;
 
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Set;
 
-import com.example.AirPlaneTicketSale.Entity.Booking;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
@@ -16,12 +14,12 @@ import lombok.experimental.FieldDefaults;
 public class UserResponse {
     Long id;
     String email;
-//    String passwordHash;
+    //    String passwordHash;
     String firstName;
     String lastName;
     String phone;
     LocalDateTime registeredAt;
     Boolean isActive;
-//    List<Booking> bookings;
+    //    List<Booking> bookings;
     Set<RoleResponse> roles;
 }

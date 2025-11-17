@@ -37,13 +37,14 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Override
     public Payment initiatePayment(Long bookingId, PaymentRequest request) {
-        Booking booking = bookingRepository.findById(bookingId)
+        Booking booking = bookingRepository
+                .findById(bookingId)
                 .orElseThrow(() -> new IllegalArgumentException("Booking not found"));
 
         if (request == null) {
             request = new PaymentRequest();
-            String transactionRef = booking.getBookingCode() + "-"+ System.currentTimeMillis();
-            if (paymentRepository.findByTransactionRef(transactionRef).isPresent()){
+            String transactionRef = booking.getBookingCode() + "-" + System.currentTimeMillis();
+            if (paymentRepository.findByTransactionRef(transactionRef).isPresent()) {
                 throw new AppException(ErrorCode.PAYMENT_EXISTED);
             }
             request.setTransactionRef(transactionRef);
@@ -55,7 +56,7 @@ public class PaymentServiceImpl implements PaymentService {
                 .booking(booking)
                 .transactionRef(request.getTransactionRef())
                 .amount(booking.getTotalPrice())
-//                .amount(totalAmount)
+                //                .amount(totalAmount)
                 .paymentMethod(request.getPaymentMethod())
                 .status(PaymentStatus.PENDING)
                 .gatewayResponse(request.getGatewayResponse())
@@ -63,7 +64,6 @@ public class PaymentServiceImpl implements PaymentService {
 
         return paymentRepository.save(payment);
     }
-
 
     @Override
     @PreAuthorize("hasAuthority('PAYMENT_PROCESS')")
@@ -120,7 +120,7 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Override
     @PreAuthorize("hasAuthority('PAYMENT_PROCESS')")
-    public Payment refunded(String transactionRef){
+    public Payment refunded(String transactionRef) {
         Payment payment = paymentRepository
                 .findByTransactionRef(transactionRef)
                 .orElseThrow(() -> new AppException(ErrorCode.PAYMENT_NOT_FOUND));
@@ -130,23 +130,20 @@ public class PaymentServiceImpl implements PaymentService {
         log.info("Authenticated email: {}", emailFromToken);
 
         // Load current user from DB to check role
-        User currentUser = userRepository.findByEmail(emailFromToken)
+        User currentUser = userRepository
+                .findByEmail(emailFromToken)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
         // Check if user has elevated roles
-        boolean isAdminOrStaff = currentUser.getRoles() != null &&
-                currentUser.getRoles().stream()
+        boolean isAdminOrStaff = currentUser.getRoles() != null
+                && currentUser.getRoles().stream()
                         .map(Role::getName)
-                        .anyMatch(role ->
-                                "ADMIN".equals(role) ||
-                                        "MANAGER".equals(role) ||
-                                        "SALE_AGENT".equals(role));
+                        .anyMatch(role -> "ADMIN".equals(role) || "MANAGER".equals(role) || "SALE_AGENT".equals(role));
         Booking booking = payment.getBooking();
 
         // Only allow USER to modify their own booking
-        boolean ownsBooking = currentUser.getBookings() != null &&
-                currentUser.getBookings().stream()
-                        .anyMatch(b -> b.getId().equals(booking.getId()));
+        boolean ownsBooking = currentUser.getBookings() != null
+                && currentUser.getBookings().stream().anyMatch(b -> b.getId().equals(booking.getId()));
 
         if (!isAdminOrStaff && !ownsBooking) {
             log.warn("Access denied: {} tried to refund payment has transactionRef {}", emailFromToken, transactionRef);
@@ -159,7 +156,7 @@ public class PaymentServiceImpl implements PaymentService {
         paymentRepository.save(payment);
 
         // Update booking and issue tickets
-//        booking = payment.getBooking();
+        //        booking = payment.getBooking();
         booking.setPaymentStatus(payment.getStatus());
         bookingRepository.save(booking);
 
@@ -170,8 +167,9 @@ public class PaymentServiceImpl implements PaymentService {
         flightRepository.save(flight);
 
         booking.getPassengers().forEach(passenger -> {
-            Ticket ticket = ticketRepository.findByPassenger(passenger)
-                    .orElseThrow(()-> new AppException(ErrorCode.PASSENGER_NOT_FOUND));
+            Ticket ticket = ticketRepository
+                    .findByPassenger(passenger)
+                    .orElseThrow(() -> new AppException(ErrorCode.PASSENGER_NOT_FOUND));
             ticket.setStatus(TicketStatus.REFUNDED);
             ticket.setIssuedAt(LocalDateTime.now());
             ticketRepository.save(ticket);
@@ -194,7 +192,8 @@ public class PaymentServiceImpl implements PaymentService {
         log.info("Authenticated email: {}", emailFromToken);
 
         // Find current user
-        User currentUser = userRepository.findByEmail(emailFromToken)
+        User currentUser = userRepository
+                .findByEmail(emailFromToken)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
         // Find bookings made by this user

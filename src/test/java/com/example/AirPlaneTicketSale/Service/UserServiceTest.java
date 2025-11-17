@@ -1,25 +1,21 @@
 package com.example.AirPlaneTicketSale.Service;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
+
 import com.example.AirPlaneTicketSale.DTO.Request.UserRegistrationRequest;
-import com.example.AirPlaneTicketSale.DTO.Respone.UserResponse;
 import com.example.AirPlaneTicketSale.Entity.User;
 import com.example.AirPlaneTicketSale.Repository.RoleRepository;
 import com.example.AirPlaneTicketSale.Repository.UserRepository;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.TestPropertySource;
-
-import java.time.LocalDateTime;
-import java.util.HashSet;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.when;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -60,16 +56,16 @@ public class UserServiceTest {
     }
 
     @Test
-    void createUser_validRequest(){
-        //GIVEN
+    void createUser_validRequest() {
+        // GIVEN
         when(userRepository.existsByEmail(anyString())).thenReturn(false);
         when(userRepository.save(any())).thenReturn(user);
 
-        //WHEN
+        // WHEN
         var response = userService.register(request);
 
-        //THEN
-//        Assertions.assertThat(response.getId()).isEqualTo(5);
+        // THEN
+        //        Assertions.assertThat(response.getId()).isEqualTo(5);
         Assertions.assertThat(response.getEmail()).isEqualTo("alice004@example.com");
     }
 }

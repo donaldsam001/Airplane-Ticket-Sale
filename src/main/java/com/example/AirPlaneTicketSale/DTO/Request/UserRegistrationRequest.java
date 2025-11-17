@@ -23,7 +23,7 @@ public class UserRegistrationRequest {
     @Pattern(regexp = "^[A-Za-z]+$", message = "Last name must contain only letters")
     String lastName;
 
-    @Size(min= 9, max = 11, message = "INVALID_PHONE")
+    @Size(min = 9, max = 11, message = "INVALID_PHONE")
     String phone;
     //    Set<String> roles;
     //    LocalDateTime registeredAt;

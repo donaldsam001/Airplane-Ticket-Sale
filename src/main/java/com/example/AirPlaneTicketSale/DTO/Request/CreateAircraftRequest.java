@@ -1,6 +1,5 @@
 package com.example.AirPlaneTicketSale.DTO.Request;
 
-import com.example.AirPlaneTicketSale.Entity.Airline;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
@@ -15,6 +14,6 @@ public class CreateAircraftRequest {
     Integer totalSeats;
     String seatConfiguration;
 
-//    Airline airline;
-//    List<Flight> flights;
+    //    Airline airline;
+    //    List<Flight> flights;
 }

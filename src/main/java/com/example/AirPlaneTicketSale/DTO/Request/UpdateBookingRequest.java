@@ -1,10 +1,10 @@
 package com.example.AirPlaneTicketSale.DTO.Request;
 
+import java.util.List;
+
 import com.example.AirPlaneTicketSale.DTO.Enums.BookingStatus;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
-
-import java.util.List;
 
 @Data // generate getter, setter, constructor...
 @NoArgsConstructor
@@ -13,7 +13,7 @@ import java.util.List;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class UpdateBookingRequest {
     BookingStatus status;
-//    PaymentStatus paymentStatus;
+    //    PaymentStatus paymentStatus;
     /** List of passengers to include in the booking */
     List<PassengerRequest> passengers;
     /** Optional notes (e.g., seat preference, special meal, wheelchair request) */

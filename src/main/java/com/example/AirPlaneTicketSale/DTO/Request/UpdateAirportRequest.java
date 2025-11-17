@@ -11,5 +11,4 @@ import lombok.experimental.FieldDefaults;
 public class UpdateAirportRequest {
     String name;
     String city;
-
 }

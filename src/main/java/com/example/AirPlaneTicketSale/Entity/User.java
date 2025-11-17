@@ -2,11 +2,9 @@ package com.example.AirPlaneTicketSale.Entity;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import com.example.AirPlaneTicketSale.Validator.PasswordConstraint;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import jakarta.persistence.Entity;
@@ -29,10 +27,11 @@ public class User {
     Long id;
 
     // username/email used for login
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false, unique = true, columnDefinition = "VARCHAR(255) COLLATE utf8mb4_unicode_ci")
     String email;
 
     String username;
+
     @Column(nullable = false)
     String passwordHash; // store hashed password
 
@@ -41,9 +40,9 @@ public class User {
     String phone;
 
     //     roles: ADMIN, CUSTOMER
-//    @ElementCollection(fetch = FetchType.EAGER)
-//    @CollectionTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"))
-//    @Column(name = "role")
+    //    @ElementCollection(fetch = FetchType.EAGER)
+    //    @CollectionTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"))
+    //    @Column(name = "role")
     @ManyToMany
     Set<Role> roles;
 

@@ -1,10 +1,8 @@
 package com.example.AirPlaneTicketSale.DTO.Request;
 
-import java.math.BigDecimal;
 import java.util.List;
 
 import com.example.AirPlaneTicketSale.DTO.Enums.SeatType;
-import com.example.AirPlaneTicketSale.Entity.Flight;
 import com.example.AirPlaneTicketSale.Entity.User;
 import lombok.*;
 import lombok.experimental.FieldDefaults;

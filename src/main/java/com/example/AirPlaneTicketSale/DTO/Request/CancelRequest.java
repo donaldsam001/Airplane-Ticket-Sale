@@ -1,7 +1,5 @@
 package com.example.AirPlaneTicketSale.DTO.Request;
 
-import java.math.BigDecimal;
-
 import lombok.*;
 
 @NoArgsConstructor
@@ -11,8 +9,8 @@ public class CancelRequest {
     private String reason;
 
     /** Whether a refund should be processed */
-//    private boolean refundRequested;
+    //    private boolean refundRequested;
 
     /** Optional refund amount if partial refund applies */
-//    private BigDecimal refundAmount;
+    //    private BigDecimal refundAmount;
 }

@@ -1,6 +1,5 @@
 package com.example.AirPlaneTicketSale.Entity;
 
-
 import java.util.Set;
 
 import jakarta.persistence.Entity;

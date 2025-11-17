@@ -1,4 +1,5 @@
 package com.example.AirPlaneTicketSale.Mapper;
+
 import com.example.AirPlaneTicketSale.DTO.Request.RoleRequest;
 import com.example.AirPlaneTicketSale.DTO.Respone.RoleResponse;
 import com.example.AirPlaneTicketSale.Entity.Role;
@@ -11,5 +12,4 @@ public interface RoleMapper {
     Role toRole(RoleRequest request);
 
     RoleResponse toRoleResponse(Role role);
-
 }

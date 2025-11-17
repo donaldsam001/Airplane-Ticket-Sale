@@ -42,29 +42,25 @@ public class FlightServiceImpl implements FlightService {
             throw new AppException(ErrorCode.UNCATEGORIZED_EXCEPTION);
         }
 
-        LocalDateTime start = request.getDepartFrom() != null
-                ? request.getDepartFrom()
-                : LocalDateTime.now();
+        LocalDateTime start = request.getDepartFrom() != null ? request.getDepartFrom() : LocalDateTime.now();
 
-        LocalDateTime end = request.getDepartTo() != null
-                ? request.getDepartTo()
-                : start.plusDays(1);   // default: 24h range
+        LocalDateTime end =
+                request.getDepartTo() != null ? request.getDepartTo() : start.plusDays(1); // default: 24h range
 
-        List<Flight> flights = flightRepository.searchFlights(
-                request.getFromAirportCode(),
-                request.getToAirportCode(),
-                start,
-                end
-        );
+        List<Flight> flights =
+                flightRepository.searchFlights(request.getFromAirportCode(), request.getToAirportCode(), start, end);
 
-        return flights.stream()
-                .map(flightMapper::toFlightResponse)
-                .toList();
+        return flights.stream().map(flightMapper::toFlightResponse).toList();
     }
 
     @Override
     @PreAuthorize("hasAuthority('FLIGHT_EDIT')")
-    public FlightResponse createFlight(String airlineCode, String aircraftCode,String departurePort, String destinationPort, CreateFlightRequest request) {
+    public FlightResponse createFlight(
+            String airlineCode,
+            String aircraftCode,
+            String departurePort,
+            String destinationPort,
+            CreateFlightRequest request) {
         log.info("Create flight.");
         Airport departure = airportRepository1
                 .findByCode(departurePort)
@@ -82,16 +78,16 @@ public class FlightServiceImpl implements FlightService {
                 .findByCode(airlineCode)
                 .orElseThrow(() -> new AppException(ErrorCode.AIRLINE_NOT_FOUND));
 
-        if(request.getAvailableSeats()> aircraft.getTotalSeats() || request.getAvailableSeats() <= 0){
+        if (request.getAvailableSeats() > aircraft.getTotalSeats() || request.getAvailableSeats() <= 0) {
             log.info("Invalid seat.");
             throw new AppException(ErrorCode.INVALID_AVAILABLE_SEATS);
         }
 
-        if(request.getBasePrice() == null || request.getBasePrice().compareTo(BigDecimal.ZERO) <= 0){
+        if (request.getBasePrice() == null || request.getBasePrice().compareTo(BigDecimal.ZERO) <= 0) {
             throw new AppException(ErrorCode.INVALID_PRICE);
         }
 
-        if(flightRepository.findByFlightNumber(request.getFlightNumber()).isPresent()){
+        if (flightRepository.findByFlightNumber(request.getFlightNumber()).isPresent()) {
             throw new AppException(ErrorCode.FLIGHT_EXISTED);
         }
 
@@ -107,13 +103,14 @@ public class FlightServiceImpl implements FlightService {
 
     @Override
     @PreAuthorize("hasAuthority('FLIGHT_EDIT')")
-    public FlightResponse updateFlight (String code, UpdateFlightRequest request){
-        Flight flight = flightRepository.findByFlightNumber(code)
-                .orElseThrow(()-> new AppException(ErrorCode.FLIGHT_NOT_FOUND));
+    public FlightResponse updateFlight(String code, UpdateFlightRequest request) {
+        Flight flight = flightRepository
+                .findByFlightNumber(code)
+                .orElseThrow(() -> new AppException(ErrorCode.FLIGHT_NOT_FOUND));
 
         flightMapper.updateFlight(flight, request);
 
-        return flightMapper.toFlightResponse( flightRepository.save(flight));
+        return flightMapper.toFlightResponse(flightRepository.save(flight));
     }
 
     @PreAuthorize("hasAuthority('FLIGHT_VIEW')")

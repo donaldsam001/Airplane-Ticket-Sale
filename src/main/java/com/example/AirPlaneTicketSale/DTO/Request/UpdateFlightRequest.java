@@ -1,10 +1,10 @@
 package com.example.AirPlaneTicketSale.DTO.Request;
 
-import lombok.*;
-import lombok.experimental.FieldDefaults;
-
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+
+import lombok.*;
+import lombok.experimental.FieldDefaults;
 
 @Data // generate getter, setter, constructor...
 @NoArgsConstructor

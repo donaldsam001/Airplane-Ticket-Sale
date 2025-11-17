@@ -1,5 +1,11 @@
 package com.example.AirPlaneTicketSale.Controller;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+
+import java.time.LocalDateTime;
+import java.util.HashSet;
+
 import com.example.AirPlaneTicketSale.DTO.Request.UserRegistrationRequest;
 import com.example.AirPlaneTicketSale.DTO.Respone.UserResponse;
 import com.example.AirPlaneTicketSale.Service.UserServiceImpl;
@@ -17,12 +23,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 
-import java.time.LocalDateTime;
-import java.util.HashSet;
-
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
-
 @SpringBootTest
 @AutoConfigureMockMvc
 @TestPropertySource("/test.properties")
@@ -35,8 +35,6 @@ public class UserControllerTest {
 
     private UserRegistrationRequest request;
     private UserResponse userResponse;
-
-
 
     @BeforeEach
     void initData() {
@@ -56,38 +54,35 @@ public class UserControllerTest {
                 .phone("0123456789")
                 .isActive(true)
                 .registeredAt(LocalDateTime.now())
-                .roles(new HashSet<>())   // tránh null
+                .roles(new HashSet<>()) // tránh null
                 .build();
-
     }
 
     @Test
-    void createUser_valid() throws Exception{
+    void createUser_valid() throws Exception {
         ObjectMapper objectMapper = new ObjectMapper();
         objectMapper.registerModule(new JavaTimeModule());
         String content = objectMapper.writeValueAsString(request);
 
-        when(userService.register
-                (any())).thenReturn(userResponse);
+        when(userService.register(any())).thenReturn(userResponse);
 
         // WHEN, THEN
         mockMvc.perform(MockMvcRequestBuilders.post("/users")
-                .contentType(MediaType.APPLICATION_JSON_VALUE)
-                .content(content))
+                        .contentType(MediaType.APPLICATION_JSON_VALUE)
+                        .content(content))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("code").value(1000))
                 .andExpect(MockMvcResultMatchers.jsonPath("result.id").value(5));
     }
 
     @Test
-    void createUser_invalid() throws Exception{
+    void createUser_invalid() throws Exception {
         ObjectMapper objectMapper = new ObjectMapper();
         objectMapper.registerModule(new JavaTimeModule());
         request.setPasswordHash("123456789");
         String content = objectMapper.writeValueAsString(request);
 
-        when(userService.register
-                (any())).thenReturn(userResponse);
+        when(userService.register(any())).thenReturn(userResponse);
 
         // WHEN, THEN
         mockMvc.perform(MockMvcRequestBuilders.post("/users")
@@ -95,8 +90,7 @@ public class UserControllerTest {
                         .content(content))
                 .andExpect(MockMvcResultMatchers.status().isBadRequest())
                 .andExpect(MockMvcResultMatchers.jsonPath("code").value(1045))
-                .andExpect(MockMvcResultMatchers.jsonPath("message").value("Password must be at least 8 characters, contain A-z, !@#..."));
+                .andExpect(MockMvcResultMatchers.jsonPath("message")
+                        .value("Password must be at least 8 characters, contain A-z, !@#..."));
     }
-
-
 }

@@ -24,13 +24,12 @@ public class CreateFlightRequest {
     FlightStatus flightStatus;
 
     //    Airport departureAirport;
-//    Airport destinationAirport;
-//    Airline airline;
-//    Aircraft aircraft;
+    //    Airport destinationAirport;
+    //    Airline airline;
+    //    Aircraft aircraft;
     // standard base price for an adult in the default class; use pricing rules in services for class/discounts
 
     // total seats (from aircraft ideally) and available seats
-
 
     //    List<Booking> bookings;
     //    List<Ticket> tickets;

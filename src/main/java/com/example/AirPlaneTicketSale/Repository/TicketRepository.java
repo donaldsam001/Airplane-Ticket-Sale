@@ -10,6 +10,6 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface TicketRepository extends JpaRepository<Ticket, Long> {
     Optional<Ticket> findByTicketNumber(String ticketNumber);
-    Optional<Ticket> findByPassenger(Passenger passenger);
 
+    Optional<Ticket> findByPassenger(Passenger passenger);
 }

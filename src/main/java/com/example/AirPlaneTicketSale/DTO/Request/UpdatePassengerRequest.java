@@ -1,10 +1,10 @@
 package com.example.AirPlaneTicketSale.DTO.Request;
 
+import java.time.LocalDate;
+
 import com.example.AirPlaneTicketSale.DTO.Enums.PassengerType;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
-
-import java.time.LocalDate;
 
 @Data // generate getter, setter, constructor...
 @NoArgsConstructor

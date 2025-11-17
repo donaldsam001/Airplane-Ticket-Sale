@@ -12,5 +12,6 @@ public interface FlightMapper {
     Flight toFlight(CreateFlightRequest request);
 
     FlightResponse toFlightResponse(Flight flight);
+
     void updateFlight(@MappingTarget Flight flight, UpdateFlightRequest request);
 }

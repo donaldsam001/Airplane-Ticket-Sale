@@ -10,5 +10,4 @@ import lombok.experimental.FieldDefaults;
 @FieldDefaults(level = AccessLevel.PRIVATE) // ATTRIBUTE DEFAULT IS PRIVATE
 public class DisableUserRequest {
     private Boolean isActive = true;
-
 }

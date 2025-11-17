@@ -11,20 +11,20 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface FlightRepository extends JpaRepository<Flight, Long> {
 
-    @Query("""
-    SELECT f FROM Flight f
-    WHERE f.departureAirport.code = :from
-      AND f.destinationAirport.code = :to
-      AND f.departureTime BETWEEN :startTime AND :endTime
-      AND f.availableSeats > 0
-    ORDER BY f.departureTime ASC
+    @Query(
+            """
+	SELECT f FROM Flight f
+	WHERE f.departureAirport.code = :from
+	AND f.destinationAirport.code = :to
+	AND f.departureTime BETWEEN :startTime AND :endTime
+	AND f.availableSeats > 0
+	ORDER BY f.departureTime ASC
 """)
     List<Flight> searchFlights(
             @Param("from") String from,
             @Param("to") String to,
             @Param("startTime") LocalDateTime startTime,
-            @Param("endTime") LocalDateTime endTime
-    );
+            @Param("endTime") LocalDateTime endTime);
 
     Optional<Flight> findByFlightNumber(String flightNumber);
 

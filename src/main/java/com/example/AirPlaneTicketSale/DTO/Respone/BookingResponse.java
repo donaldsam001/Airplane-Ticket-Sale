@@ -1,10 +1,8 @@
 package com.example.AirPlaneTicketSale.DTO.Respone;
 
 import java.math.BigDecimal;
-import java.util.List;
 
 import com.example.AirPlaneTicketSale.DTO.Enums.SeatType;
-import com.example.AirPlaneTicketSale.DTO.Request.PassengerRequest;
 import com.example.AirPlaneTicketSale.Entity.Flight;
 import com.example.AirPlaneTicketSale.Entity.User;
 import lombok.*;
@@ -29,7 +27,7 @@ public class BookingResponse {
     BigDecimal totalPrice;
 
     /** List of passengers to include in the booking */
-//    List<PassengerRequest> passengers;
+    //    List<PassengerRequest> passengers;
 
     /** Optional notes (e.g., seat preference, special meal, wheelchair request) */
     String notes;

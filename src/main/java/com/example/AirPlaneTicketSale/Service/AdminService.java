@@ -1,6 +1,5 @@
 package com.example.AirPlaneTicketSale.Service;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 import com.example.AirPlaneTicketSale.DTO.Request.*;
@@ -59,10 +58,10 @@ public class AdminService {
                 .orElseThrow(() -> new AppException(ErrorCode.AIRLINE_NOT_FOUND));
 
         String registrationNumber = request.getRegistrationNumber();
-        if(aircraftRepository.findByRegistrationNumber(registrationNumber).isPresent()){
+        if (aircraftRepository.findByRegistrationNumber(registrationNumber).isPresent()) {
             throw new AppException(ErrorCode.AIRCRAFT_EXISTED);
         }
-        if(request.getTotalSeats()<=0){
+        if (request.getTotalSeats() <= 0) {
             throw new AppException(ErrorCode.INVALID_TOTAL_SEATS);
         }
 
@@ -85,7 +84,7 @@ public class AdminService {
     @PreAuthorize("hasAuthority('CONFIG_EDIT')")
     public AirlineResponse createAirline(CreateAirlineRequest request) {
         log.info("Create airline.");
-        if(airlineRepository.findByCode(request.getCode()).isPresent()){
+        if (airlineRepository.findByCode(request.getCode()).isPresent()) {
             throw new AppException(ErrorCode.AIRLINE_EXISTED);
         }
 
@@ -97,7 +96,7 @@ public class AdminService {
     @PreAuthorize("hasAuthority('CONFIG_EDIT')")
     public AirportResponse createAirport(CreateAirportRequest request) {
         log.info("Create airport.");
-        if(airportRepository.findByCode(request.getCode()).isPresent()){
+        if (airportRepository.findByCode(request.getCode()).isPresent()) {
             throw new AppException(ErrorCode.AIRPORT_EXISTED);
         }
         Airport airport = airportMapper.toAirport(request);
@@ -106,32 +105,33 @@ public class AdminService {
     }
 
     @PreAuthorize("hasAuthority('CONFIG_EDIT')")
-    public AirlineResponse updateAirline(String code, UpdateAirlineRequest request){
-        Airline airline = airlineRepository.findByCode(code)
-                .orElseThrow(()-> new AppException(ErrorCode.AIRLINE_NOT_FOUND));
+    public AirlineResponse updateAirline(String code, UpdateAirlineRequest request) {
+        Airline airline =
+                airlineRepository.findByCode(code).orElseThrow(() -> new AppException(ErrorCode.AIRLINE_NOT_FOUND));
 
         airlineMapper.updateAirline(airline, request);
 
-        return airlineMapper.toAirlineResponse( airlineRepository.save(airline));
+        return airlineMapper.toAirlineResponse(airlineRepository.save(airline));
     }
 
     @PreAuthorize("hasAuthority('CONFIG_EDIT')")
-    public AircraftResponse updateAircraft(String registrationNumber, UpdateAircraftRequest request){
-        Aircraft aircraft = aircraftRepository.findByRegistrationNumber(registrationNumber)
-                .orElseThrow(()-> new AppException(ErrorCode.AIRCRAFT_NOT_FOUND));
+    public AircraftResponse updateAircraft(String registrationNumber, UpdateAircraftRequest request) {
+        Aircraft aircraft = aircraftRepository
+                .findByRegistrationNumber(registrationNumber)
+                .orElseThrow(() -> new AppException(ErrorCode.AIRCRAFT_NOT_FOUND));
 
         aircraftMapper.updateAircraft(aircraft, request);
 
-        return aircraftMapper.toAircraftResponse( aircraftRepository.save(aircraft));
+        return aircraftMapper.toAircraftResponse(aircraftRepository.save(aircraft));
     }
 
     @PreAuthorize("hasAuthority('CONFIG_EDIT')")
-    public AirportResponse updateAirport (String code, UpdateAirportRequest request){
-        Airport airport = airportRepository.findByCode(code)
-                .orElseThrow(()-> new AppException(ErrorCode.AIRPORT_NOT_FOUND));
+    public AirportResponse updateAirport(String code, UpdateAirportRequest request) {
+        Airport airport =
+                airportRepository.findByCode(code).orElseThrow(() -> new AppException(ErrorCode.AIRPORT_NOT_FOUND));
 
         airportMapper.updateAirport(airport, request);
 
-        return airportMapper.toAirportResponse( airportRepository.save(airport));
+        return airportMapper.toAirportResponse(airportRepository.save(airport));
     }
 }

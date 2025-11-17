@@ -1,6 +1,6 @@
 package com.example.AirPlaneTicketSale.Exception;
 
-public class AppException extends RuntimeException{
+public class AppException extends RuntimeException {
 
     private ErrorCode errorCode;
 
