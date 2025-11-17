@@ -16,7 +16,7 @@ import lombok.experimental.FieldDefaults;
 public class UserResponse {
     Long id;
     String email;
-    String passwordHash;
+//    String passwordHash;
     String firstName;
     String lastName;
     String phone;
