@@ -1,6 +1,5 @@
 package com.example.AirPlaneTicketSale.Controller;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -13,7 +12,6 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -28,7 +26,6 @@ public class AdminController {
     PaymentServiceImpl paymentService;
     UserServiceImpl userService;
 
-
     @PostMapping("{airlineCode}/{aircraftCode}/{departureCode}/{destinationCode}/flight")
     APIResponse<FlightResponse> createFlight(
             @PathVariable String airlineCode,
@@ -37,7 +34,8 @@ public class AdminController {
             @PathVariable String destinationCode,
             @RequestBody @Valid CreateFlightRequest request) {
         APIResponse<FlightResponse> apiResponse = new APIResponse<>();
-        apiResponse.setResult(flightService.createFlight(airlineCode, aircraftCode, departureCode,destinationCode, request));
+        apiResponse.setResult(
+                flightService.createFlight(airlineCode, aircraftCode, departureCode, destinationCode, request));
         return apiResponse;
     }
 
@@ -49,7 +47,8 @@ public class AdminController {
     }
 
     @PostMapping("/aircraft/{airlineCode}")
-    APIResponse<AircraftResponse> createAircraft(@PathVariable String airlineCode, @RequestBody @Valid CreateAircraftRequest request) {
+    APIResponse<AircraftResponse> createAircraft(
+            @PathVariable String airlineCode, @RequestBody @Valid CreateAircraftRequest request) {
         APIResponse<AircraftResponse> apiResponse = new APIResponse<>();
         apiResponse.setResult(adminService.createAircraft(airlineCode, request));
         return apiResponse;
@@ -77,7 +76,8 @@ public class AdminController {
     }
 
     @PutMapping("/aircraft/{code}")
-    APIResponse<AircraftResponse> updateAircraft(@PathVariable String code, @RequestBody UpdateAircraftRequest request) {
+    APIResponse<AircraftResponse> updateAircraft(
+            @PathVariable String code, @RequestBody UpdateAircraftRequest request) {
         APIResponse<AircraftResponse> apiResponse = new APIResponse<>();
         apiResponse.setResult(adminService.updateAircraft(code, request));
         return apiResponse;
@@ -89,8 +89,6 @@ public class AdminController {
         apiResponse.setResult(flightService.updateFlight(code, request));
         return apiResponse;
     }
-
-
 
     // GET LIST AIRPORT(FULL AIRPORT)
     @GetMapping("/airports")
@@ -170,17 +168,21 @@ public class AdminController {
     // GET LIST USER(FULL INFO)
     @GetMapping("/users")
     APIResponse<List<UserResponse>> getUsers() {
-        return APIResponse.<List<UserResponse>>builder().result(userService.getUsers()).build();
+        return APIResponse.<List<UserResponse>>builder()
+                .result(userService.getUsers())
+                .build();
     }
 
     // GET LIST USER(FULL INFO)
     @GetMapping("/users/{email}")
     APIResponse<UserResponse> findUser(@PathVariable String email) {
-        return APIResponse.<UserResponse>builder().result(userService.findByEmail(email)).build();
+        return APIResponse.<UserResponse>builder()
+                .result(userService.findByEmail(email))
+                .build();
     }
 
     @PutMapping("/disable/{email}")
-    public APIResponse<UserResponse> disableUser(@PathVariable String email){
+    public APIResponse<UserResponse> disableUser(@PathVariable String email) {
         return APIResponse.<UserResponse>builder()
                 .result(userService.disableUser(email))
                 .build();

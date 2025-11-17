@@ -12,5 +12,6 @@ public interface AirlineMapper {
     Airline toAirline(CreateAirlineRequest request);
 
     AirlineResponse toAirlineResponse(Airline airline);
-    void updateAirline (@MappingTarget Airline airline, UpdateAirlineRequest request);
+
+    void updateAirline(@MappingTarget Airline airline, UpdateAirlineRequest request);
 }

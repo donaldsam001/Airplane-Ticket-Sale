@@ -1,6 +1,5 @@
 package com.example.AirPlaneTicketSale.Entity;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -60,8 +59,8 @@ public class Flight {
     Aircraft aircraft;
 
     // standard base price for an adult in the default class; use pricing rules in services for class/discounts
-//    @Column(nullable = false, precision = 10, scale = 2)
-//    BigDecimal basePrice;
+    //    @Column(nullable = false, precision = 10, scale = 2)
+    //    BigDecimal basePrice;
 
     // total seats (from aircraft ideally) and available seats
     Integer totalSeats;

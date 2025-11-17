@@ -1,4 +1,8 @@
 package com.example.AirPlaneTicketSale.Service;
+
+import java.util.HashSet;
+import java.util.List;
+
 import com.example.AirPlaneTicketSale.DTO.Request.RoleRequest;
 import com.example.AirPlaneTicketSale.DTO.Respone.RoleResponse;
 import com.example.AirPlaneTicketSale.Mapper.RoleMapper;
@@ -9,9 +13,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-
-import java.util.HashSet;
-import java.util.List;
 
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @Service

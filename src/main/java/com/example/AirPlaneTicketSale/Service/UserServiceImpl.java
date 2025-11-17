@@ -22,6 +22,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PostAuthorize;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -45,9 +46,6 @@ public class UserServiceImpl implements UserService {
     @Override
     public UserResponse register(UserRegistrationRequest request) {
         log.info("Register");
-        if (userRepository.existsByEmail(request.getEmail())) {
-            throw new AppException(ErrorCode.USER_EXISTED);
-        }
 
         User user = userMapper.toUser(request);
 
@@ -57,7 +55,7 @@ public class UserServiceImpl implements UserService {
 
         user.setPasswordHash(passwordEncoder.encode(request.getPasswordHash()));
         user.setIsActive(true);
-//        user.setRoles(Collections.singleton("CUSTOMER"));
+        //        user.setRoles(Collections.singleton("CUSTOMER"));
 
         HashSet<Role> roles = new HashSet<>();
         roleRepository.findById(PredefinedRole.CUSTOMER_ROLE).ifPresent(roles::add);
@@ -66,6 +64,13 @@ public class UserServiceImpl implements UserService {
 
         user.setRegisteredAt(LocalDateTime.now());
         user.setIsActive(true);
+
+        try {
+            user = userRepository.save(user);
+        } catch (DataIntegrityViolationException exception) {
+            throw new AppException(ErrorCode.USER_EXISTED);
+        }
+
         return userMapper.toUserResponse(userRepository.save(user));
     }
 
@@ -74,38 +79,37 @@ public class UserServiceImpl implements UserService {
     public UserResponse findByEmail(String email) {
         var authentication = SecurityContextHolder.getContext();
         String emailFromToken = authentication.getAuthentication().getName();
-        log.info("email: {}",emailFromToken);
+        log.info("email: {}", emailFromToken);
 
         // Load current user from DB to check role
-        User currentUser = userRepository.findByEmail(emailFromToken)
+        User currentUser = userRepository
+                .findByEmail(emailFromToken)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
-        boolean isStaff = currentUser.getRoles() != null &&
-                currentUser.getRoles().stream()
+        boolean isStaff = currentUser.getRoles() != null
+                && currentUser.getRoles().stream()
                         .map(Role::getName)
-                        .anyMatch(role -> "ADMIN".equals(role)  ||
-                                                "MANAGER".equals(role) ||
-                                                "SALE_AGENT".equals(role));
+                        .anyMatch(role -> "ADMIN".equals(role) || "MANAGER".equals(role) || "SALE_AGENT".equals(role));
 
         if (!isStaff) {
             log.info("Token not valid.");
             throw new AppException(ErrorCode.INVALID_TOKEN);
         }
 
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+        User user = userRepository.findByEmail(email).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
         return userMapper.toUserResponse(userRepository.save(user));
     }
 
     @PostAuthorize("hasAuthority('SELF_MANAGE')")
-    public UserResponse getMyInfo(){
+    public UserResponse getMyInfo() {
         var authentication = SecurityContextHolder.getContext();
         String emailFromToken = authentication.getAuthentication().getName();
-        log.info("email: {}",emailFromToken);
+        log.info("email: {}", emailFromToken);
 
         // Load current user from DB to check role
-        User currentUser = userRepository.findByEmail(emailFromToken)
+        User currentUser = userRepository
+                .findByEmail(emailFromToken)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
         return userMapper.toUserResponse(userRepository.save(currentUser));
@@ -113,19 +117,19 @@ public class UserServiceImpl implements UserService {
 
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'CUSTOMER')")
     public UserResponse updateUser(String email, UserUpdateRequest request) {
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+        User user = userRepository.findByEmail(email).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
         var authentication = SecurityContextHolder.getContext();
         String emailFromToken = authentication.getAuthentication().getName();
-        log.info("email: {}",emailFromToken);
+        log.info("email: {}", emailFromToken);
 
         // Load current user from DB to check role
-        User currentUser = userRepository.findByEmail(emailFromToken)
+        User currentUser = userRepository
+                .findByEmail(emailFromToken)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
-        boolean isAdmin = currentUser.getRoles() != null &&
-                currentUser.getRoles().stream()
+        boolean isAdmin = currentUser.getRoles() != null
+                && currentUser.getRoles().stream()
                         .map(Role::getName)
                         .anyMatch(n -> "ADMIN".equals(n) || "ROLE_ADMIN".equals(n));
 
@@ -143,17 +147,14 @@ public class UserServiceImpl implements UserService {
     @PreAuthorize("hasAuthority('USER_MANAGE')")
     public List<UserResponse> getUsers() {
         List<User> users = userRepository.findAll();
-        return users.stream()
-                .map(userMapper::toUserResponse)
-                .toList();
+        return users.stream().map(userMapper::toUserResponse).toList();
     }
 
     @PreAuthorize("hasAuthority('USER_MANAGE')")
     public UserResponse disableUser(String email) {
         log.info("Disabling user with email: {}", email);
 
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+        User user = userRepository.findByEmail(email).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
         if (!user.getIsActive()) {
             log.warn("User with email {} is already disabled", email);

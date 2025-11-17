@@ -1,4 +1,9 @@
 package com.example.AirPlaneTicketSale.Configuration;
+
+import java.text.ParseException;
+import java.util.Objects;
+import javax.crypto.spec.SecretKeySpec;
+
 import com.example.AirPlaneTicketSale.DTO.Request.IntrospectRequest;
 import com.example.AirPlaneTicketSale.Service.AuthenticationService;
 import com.nimbusds.jose.JOSEException;
@@ -10,9 +15,6 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.stereotype.Component;
-import java.text.ParseException;
-import java.util.Objects;
-import javax.crypto.spec.SecretKeySpec;
 
 @Component
 public class CustomJwtDecoder implements JwtDecoder {

@@ -1,7 +1,7 @@
 package com.example.AirPlaneTicketSale.Configuration;
+
 import java.awt.*;
 import java.io.IOException;
-
 
 import com.example.AirPlaneTicketSale.DTO.Respone.APIResponse;
 import com.example.AirPlaneTicketSale.Exception.ErrorCode;
@@ -34,5 +34,4 @@ public class JWTAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
         response.flushBuffer();
     }
-
 }

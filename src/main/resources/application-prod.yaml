@@ -1,0 +1,5 @@
+jwt:
+  valid-duration: 3600 # in second
+  refreshable-duration: 36000 # in seconds
+
+#  1efdf0fc465b99054e82eac1a8fa8a6f113c66ccbfbed9e6903c884e3a045d5b

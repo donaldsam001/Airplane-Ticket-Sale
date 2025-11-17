@@ -1,8 +1,24 @@
 package com.example.AirPlaneTicketSale.Service;
 
+import java.text.ParseException;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.Date;
+import java.util.StringJoiner;
+import java.util.UUID;
+
+import com.example.AirPlaneTicketSale.DTO.Request.AuthenticationRequest;
+import com.example.AirPlaneTicketSale.DTO.Request.IntrospectRequest;
 import com.example.AirPlaneTicketSale.DTO.Request.LogoutRequest;
 import com.example.AirPlaneTicketSale.DTO.Request.RefreshRequest;
+import com.example.AirPlaneTicketSale.DTO.Respone.AuthenticationResponse;
+import com.example.AirPlaneTicketSale.DTO.Respone.IntrospectResponse;
 import com.example.AirPlaneTicketSale.Entity.InValidatedToken;
+import com.example.AirPlaneTicketSale.Entity.User;
+import com.example.AirPlaneTicketSale.Exception.AppException;
+import com.example.AirPlaneTicketSale.Exception.ErrorCode;
+import com.example.AirPlaneTicketSale.Repository.InvalidatedTokenRepository;
+import com.example.AirPlaneTicketSale.Repository.UserRepository;
 import com.nimbusds.jose.*;
 import com.nimbusds.jose.crypto.MACSigner;
 import com.nimbusds.jose.crypto.MACVerifier;
@@ -18,22 +34,6 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
-import java.text.ParseException;
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
-import java.util.Date;
-import java.util.StringJoiner;
-import java.util.UUID;
-
-import com.example.AirPlaneTicketSale.DTO.Request.AuthenticationRequest;
-import com.example.AirPlaneTicketSale.DTO.Request.IntrospectRequest;
-import com.example.AirPlaneTicketSale.DTO.Respone.AuthenticationResponse;
-import com.example.AirPlaneTicketSale.DTO.Respone.IntrospectResponse;
-import com.example.AirPlaneTicketSale.Entity.User;
-import com.example.AirPlaneTicketSale.Exception.AppException;
-import com.example.AirPlaneTicketSale.Exception.ErrorCode;
-import com.example.AirPlaneTicketSale.Repository.InvalidatedTokenRepository;
-import com.example.AirPlaneTicketSale.Repository.UserRepository;
 
 @Service
 @RequiredArgsConstructor
@@ -83,11 +83,10 @@ public class AuthenticationService {
                     InValidatedToken.builder().id(jit).expiryTime(expiryTime).build();
 
             invalidatedTokenRepository.save(invalidatedToken);
-        } catch (AppException exception){
+        } catch (AppException exception) {
             log.info("Token already expired");
         }
     }
-
 
     public IntrospectResponse introspect(IntrospectRequest request) throws JOSEException, ParseException {
         boolean isValid = true;
@@ -167,8 +166,7 @@ public class AuthenticationService {
 
         var email = signedJWT.getJWTClaimsSet().getSubject();
 
-        var user =
-                userRepository.findByEmail(email).orElseThrow(() -> new AppException(ErrorCode.UNAUTHENTICATED));
+        var user = userRepository.findByEmail(email).orElseThrow(() -> new AppException(ErrorCode.UNAUTHENTICATED));
 
         var token = generateToken(user);
 
@@ -180,7 +178,7 @@ public class AuthenticationService {
         if (!CollectionUtils.isEmpty(user.getRoles()))
             user.getRoles().forEach(role -> {
                 stringJoiner.add("ROLE_" + role.getName());
-                if(!CollectionUtils.isEmpty(role.getPermissions()))
+                if (!CollectionUtils.isEmpty(role.getPermissions()))
                     role.getPermissions().forEach(permission -> stringJoiner.add(permission.getName()));
             });
         return stringJoiner.toString();

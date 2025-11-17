@@ -1,5 +1,7 @@
 package com.example.AirPlaneTicketSale.Controller;
 
+import java.util.List;
+
 import com.example.AirPlaneTicketSale.DTO.Request.PermissionRequest;
 import com.example.AirPlaneTicketSale.DTO.Respone.APIResponse;
 import com.example.AirPlaneTicketSale.DTO.Respone.PermissionResponse;
@@ -10,8 +12,6 @@ import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-
 @RestController
 @RequestMapping("/permissions")
 @Slf4j
@@ -19,7 +19,6 @@ import java.util.List;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PermissionController {
     PermissionService permissionService;
-
 
     @PostMapping
     APIResponse<PermissionResponse> create(@RequestBody PermissionRequest request) {

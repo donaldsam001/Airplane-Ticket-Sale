@@ -1,9 +1,8 @@
 package com.example.AirPlaneTicketSale.DTO.Enums;
 
-import lombok.Getter;
-import lombok.Setter;
-
 import java.math.BigDecimal;
+
+import lombok.Getter;
 
 @Getter
 public enum SeatType {
