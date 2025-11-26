@@ -18,6 +18,4 @@ public interface FlightService {
             CreateFlightRequest request);
 
     FlightResponse updateFlight(String id, UpdateFlightRequest request);
-
-    void adjustAvailableSeats(Long flightId, int delta); // transactional
 }
