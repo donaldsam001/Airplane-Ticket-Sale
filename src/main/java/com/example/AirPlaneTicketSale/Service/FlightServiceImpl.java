@@ -117,7 +117,4 @@ public class FlightServiceImpl implements FlightService {
     public List<Flight> getAllFlights() {
         return flightRepository.findAll();
     }
-
-    @Override
-    public void adjustAvailableSeats(Long flightId, int delta) {}
 }
