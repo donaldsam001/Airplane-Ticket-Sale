@@ -14,6 +14,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
+@CrossOrigin(origins = "*", maxAge = 3600)
 @RestController
 @RequestMapping("/admin")
 @Slf4j
@@ -26,7 +27,7 @@ public class AdminController {
     PaymentServiceImpl paymentService;
     UserServiceImpl userService;
 
-    @PostMapping("{airlineCode}/{aircraftCode}/{departureCode}/{destinationCode}/flight")
+    @PostMapping("{airlineCode}/{aircraftCode}/{departureCode}/{destinationCode}/flights")
     APIResponse<FlightResponse> createFlight(
             @PathVariable String airlineCode,
             @PathVariable String aircraftCode,
@@ -39,14 +40,14 @@ public class AdminController {
         return apiResponse;
     }
 
-    @PostMapping("/airport")
+    @PostMapping("/airports")
     APIResponse<AirportResponse> createAirport(@RequestBody @Valid CreateAirportRequest request) {
         APIResponse<AirportResponse> apiResponse = new APIResponse<>();
         apiResponse.setResult(adminService.createAirport(request));
         return apiResponse;
     }
 
-    @PostMapping("/aircraft/{airlineCode}")
+    @PostMapping("/{airlineCode}/aircrafts")
     APIResponse<AircraftResponse> createAircraft(
             @PathVariable String airlineCode, @RequestBody @Valid CreateAircraftRequest request) {
         APIResponse<AircraftResponse> apiResponse = new APIResponse<>();
@@ -54,28 +55,28 @@ public class AdminController {
         return apiResponse;
     }
 
-    @PostMapping("/airline")
+    @PostMapping("/airlines")
     APIResponse<AirlineResponse> createAirline(@RequestBody @Valid CreateAirlineRequest request) {
         APIResponse<AirlineResponse> apiResponse = new APIResponse<>();
         apiResponse.setResult(adminService.createAirline(request));
         return apiResponse;
     }
 
-    @PutMapping("/airline/{code}")
+    @PutMapping("/airlines/{code}")
     APIResponse<AirlineResponse> updateAirline(@PathVariable String code, @RequestBody UpdateAirlineRequest request) {
         APIResponse<AirlineResponse> apiResponse = new APIResponse<>();
         apiResponse.setResult(adminService.updateAirline(code, request));
         return apiResponse;
     }
 
-    @PutMapping("/airport/{code}")
+    @PutMapping("/airports/{code}")
     APIResponse<AirportResponse> updateAirport(@PathVariable String code, @RequestBody UpdateAirportRequest request) {
         APIResponse<AirportResponse> apiResponse = new APIResponse<>();
         apiResponse.setResult(adminService.updateAirport(code, request));
         return apiResponse;
     }
 
-    @PutMapping("/aircraft/{code}")
+    @PutMapping("/aircrafts/{code}")
     APIResponse<AircraftResponse> updateAircraft(
             @PathVariable String code, @RequestBody UpdateAircraftRequest request) {
         APIResponse<AircraftResponse> apiResponse = new APIResponse<>();
@@ -83,7 +84,7 @@ public class AdminController {
         return apiResponse;
     }
 
-    @PutMapping("/flight/{code}")
+    @PutMapping("/flights/{code}")
     APIResponse<FlightResponse> updateFlight(@PathVariable String code, @RequestBody UpdateFlightRequest request) {
         APIResponse<FlightResponse> apiResponse = new APIResponse<>();
         apiResponse.setResult(flightService.updateFlight(code, request));
@@ -107,7 +108,7 @@ public class AdminController {
     }
 
     // GET LIST AIRCRAFT(FULL AIRPORT)
-    @GetMapping("/aircraft")
+    @GetMapping("/aircrafts")
     APIResponse<List<Aircraft>> getAircraft() {
         return APIResponse.<List<Aircraft>>builder()
                 .result(adminService.getAircrafts())

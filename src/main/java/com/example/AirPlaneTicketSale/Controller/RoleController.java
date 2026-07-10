@@ -1,8 +1,9 @@
 package com.example.AirPlaneTicketSale.Controller;
 
+import java.util.List;
+
 import com.example.AirPlaneTicketSale.DTO.Request.RoleRequest;
 import com.example.AirPlaneTicketSale.DTO.Respone.APIResponse;
-import com.example.AirPlaneTicketSale.DTO.Respone.PermissionResponse;
 import com.example.AirPlaneTicketSale.DTO.Respone.RoleResponse;
 import com.example.AirPlaneTicketSale.Service.RoleService;
 import lombok.AccessLevel;
@@ -10,8 +11,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/roles")
@@ -22,7 +21,7 @@ public class RoleController {
     RoleService roleService;
 
     @PostMapping
-    APIResponse<RoleResponse> create(@RequestBody RoleRequest request){
+    APIResponse<RoleResponse> create(@RequestBody RoleRequest request) {
         APIResponse<RoleResponse> APIResponse = new APIResponse<>();
         APIResponse.setResult(roleService.create(request));
         return APIResponse;

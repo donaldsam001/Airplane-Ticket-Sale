@@ -11,9 +11,9 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 
 @Data // generate getter, setter, constructor...
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class TicketResponse {
     String ticketNumber;

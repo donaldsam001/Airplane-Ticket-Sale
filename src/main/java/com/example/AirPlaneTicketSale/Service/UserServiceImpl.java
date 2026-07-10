@@ -55,7 +55,7 @@ public class UserServiceImpl implements UserService {
 
         user.setPasswordHash(passwordEncoder.encode(request.getPasswordHash()));
         user.setIsActive(true);
-        //        user.setRoles(Collections.singleton("CUSTOMER"));
+        // user.setRoles(Collections.singleton("CUSTOMER"));
 
         HashSet<Role> roles = new HashSet<>();
         roleRepository.findById(PredefinedRole.CUSTOMER_ROLE).ifPresent(roles::add);

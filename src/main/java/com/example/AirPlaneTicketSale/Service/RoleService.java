@@ -33,7 +33,7 @@ public class RoleService {
 
         return roleMapper.toRoleResponse(role);
     }
-    
+
     @PreAuthorize("hasRole('ADMIN')")
     public List<RoleResponse> getAll() {
         var roles = roleRepository.findAll();
