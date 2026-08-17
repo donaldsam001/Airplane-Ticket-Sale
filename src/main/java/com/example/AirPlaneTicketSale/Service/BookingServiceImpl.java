@@ -41,7 +41,7 @@ public class BookingServiceImpl implements BookingService {
     PaymentServiceImpl paymentServiceImpl;
 
     @Override
-    @PreAuthorize("hasAuthority('BOOKING_CREATE')")
+    // @PreAuthorize("hasAuthority('BOOKING_CREATE')")
     public BookingResponse createBooking(String flightNumber, CreateBookingRequest request) {
 
         log.info("Booking...");

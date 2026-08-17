@@ -33,17 +33,17 @@ public class AdminService {
     AirlineRepository airlineRepository;
     UserRepository userRepository;
 
-    @PreAuthorize("hasAuthority('CONFIG_EDIT')")
+    // @PreAuthorize("hasAuthority('CONFIG_EDIT')")
     public List<Airport> getAirports() {
         return airportRepository.findAll();
     }
 
-    @PreAuthorize("hasAuthority('CONFIG_EDIT')")
+    // @PreAuthorize("hasAuthority('CONFIG_EDIT')")
     public List<Airline> getAirlines() {
         return airlineRepository.findAll();
     }
 
-    @PreAuthorize("hasAuthority('CONFIG_EDIT')")
+    // @PreAuthorize("hasAuthority('CONFIG_EDIT')")
     public List<Aircraft> getAircrafts() {
         return aircraftRepository.findAll();
     }

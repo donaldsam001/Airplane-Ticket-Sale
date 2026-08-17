@@ -16,7 +16,8 @@ public interface FlightRepository extends JpaRepository<Flight, Long> {
 	SELECT f FROM Flight f
 	WHERE f.departureAirport.code = :from
 	AND f.destinationAirport.code = :to
-	AND f.departureTime BETWEEN :startTime AND :endTime
+	AND f.departureTime >= :startTime
+	AND f.departureTime < :endTime
 	AND f.availableSeats > 0
 	ORDER BY f.departureTime ASC
 """)

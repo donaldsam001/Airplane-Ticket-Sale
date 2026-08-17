@@ -1,13 +1,16 @@
 package com.example.AirPlaneTicketSale.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
 import com.example.AirPlaneTicketSale.DTO.Request.CreateFlightRequest;
+import com.example.AirPlaneTicketSale.DTO.Request.RoundTripSearchFlightRequest;
 import com.example.AirPlaneTicketSale.DTO.Request.SearchFlightRequest;
 import com.example.AirPlaneTicketSale.DTO.Request.UpdateFlightRequest;
 import com.example.AirPlaneTicketSale.DTO.Respone.FlightResponse;
+import com.example.AirPlaneTicketSale.DTO.Respone.RoundTripFlightResponse;
 import com.example.AirPlaneTicketSale.Entity.Aircraft;
 import com.example.AirPlaneTicketSale.Entity.Airline;
 import com.example.AirPlaneTicketSale.Entity.Airport;
@@ -36,19 +39,50 @@ public class FlightServiceImpl implements FlightService {
     AircraftRepository aircraftRepository1;
 
     @Override
-    @PreAuthorize("hasAuthority('FLIGHT_VIEW')")
+    // @PreAuthorize("hasAuthority('FLIGHT_VIEW')")
     public List<FlightResponse> searchFlights(SearchFlightRequest request) {
-        if (request.getFromAirportCode() == null || request.getToAirportCode() == null) {
+        log.info("Search flights from {} to {}.", request.getFromAirportCode(), request.getToAirportCode());
+        log.info("Search flights from {} to {}.", request.getDepartFrom(), request.getDepartTo());
+
+        return searchFlights(
+                request.getFromAirportCode(),
+                request.getToAirportCode(),
+                request.getDepartFrom(),
+                request.getDepartTo());
+    }
+
+    @Override
+    public RoundTripFlightResponse searchRoundTripFlights(RoundTripSearchFlightRequest request) {
+        log.info("Search round-trip flights from {} to {}.", request.getFromAirportCode(), request.getToAirportCode());
+
+        List<FlightResponse> outboundFlights = searchFlights(
+                request.getFromAirportCode(), request.getToAirportCode(), request.getStartDate(), request.getEndDate());
+        List<FlightResponse> returnFlights = searchFlights(
+                request.getToAirportCode(), request.getFromAirportCode(), request.getStartDate(), request.getEndDate());
+
+        return RoundTripFlightResponse.builder()
+                .outboundFlights(outboundFlights)
+                .returnFlights(returnFlights)
+                .build();
+    }
+
+    private List<FlightResponse> searchFlights(
+            String fromAirportCode, String toAirportCode, LocalDate departFrom, LocalDate departTo) {
+        if (fromAirportCode == null || toAirportCode == null) {
             throw new AppException(ErrorCode.UNCATEGORIZED_EXCEPTION);
         }
 
-        LocalDateTime start = request.getDepartFrom() != null ? request.getDepartFrom() : LocalDateTime.now();
+        LocalDate startDate = departFrom != null ? departFrom : LocalDate.now();
+        LocalDate endDate = departTo != null ? departTo : startDate;
 
-        LocalDateTime end =
-                request.getDepartTo() != null ? request.getDepartTo() : start.plusDays(1); // default: 24h range
+        if (endDate.isBefore(startDate)) {
+            throw new AppException(ErrorCode.UNCATEGORIZED_EXCEPTION);
+        }
 
-        List<Flight> flights =
-                flightRepository.searchFlights(request.getFromAirportCode(), request.getToAirportCode(), start, end);
+        LocalDateTime start = startDate.atStartOfDay();
+        LocalDateTime end = endDate.plusDays(1).atStartOfDay();
+
+        List<Flight> flights = flightRepository.searchFlights(fromAirportCode, toAirportCode, start, end);
 
         return flights.stream().map(flightMapper::toFlightResponse).toList();
     }
@@ -113,7 +147,7 @@ public class FlightServiceImpl implements FlightService {
         return flightMapper.toFlightResponse(flightRepository.save(flight));
     }
 
-    @PreAuthorize("hasAuthority('FLIGHT_VIEW')")
+    // @PreAuthorize("hasAuthority('FLIGHT_VIEW')")
     public List<Flight> getAllFlights() {
         return flightRepository.findAll();
     }

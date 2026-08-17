@@ -123,6 +123,13 @@ public class AdminController {
                 .build();
     }
 
+    @PostMapping("/flights/search/round-trip")
+    APIResponse<RoundTripFlightResponse> getRoundTripFlights(@Valid @RequestBody RoundTripSearchFlightRequest request) {
+        return APIResponse.<RoundTripFlightResponse>builder()
+                .result(flightService.searchRoundTripFlights(request))
+                .build();
+    }
+
     // GET LIST AIRCRAFT(FULL AIRPORT)
     @GetMapping("/flights")
     APIResponse<List<Flight>> getAllFlights() {

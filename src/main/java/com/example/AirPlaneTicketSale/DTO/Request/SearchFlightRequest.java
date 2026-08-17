@@ -1,6 +1,6 @@
 package com.example.AirPlaneTicketSale.DTO.Request;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 
 import lombok.*;
 import lombok.experimental.FieldDefaults;
@@ -14,6 +14,6 @@ public class SearchFlightRequest {
     String fromAirportCode;
     String toAirportCode;
 
-    LocalDateTime departFrom; // start filter
-    LocalDateTime departTo; // end filter
+    LocalDate departFrom; // inclusive start date filter
+    LocalDate departTo; // inclusive end date filter
 }
